@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 装修总览 · 待办(V37)+采购+预算 · 线上版 v37
+<!-- 装修总览 · 待办(V39)+采购+预算 · 线上版 v39
      源文件（本地真源）：workspace 装修总览_待办+采购+预算_20261208.html
      线上部署路径：github.com/Ricardopan/Trip → zhuangxiu/index.html
      线上链接：https://ricardopan.github.io/Trip/zhuangxiu/
-     2026-12-08 全面刷新：皇上口述10/20后全部进展，完成34项，待办13项 -->
+     2026-12-08 v39 全量重构：待办/采购/预算三页全部重写，剔除历史无效项，25项归档 + 17项待办 -->
      状态存储：同仓库(Trip) zhuangxiu/state.json（通过 GitHub Contents API 读写）
      ⚠️ 此文件不含任何密钥；token 只存在使用者浏览器本地。
 -->
@@ -208,12 +208,12 @@
 
   <header>
     <h1>🏠 装修总览 · 待办 + 采购</h1>
-    <div class="sub">安樾杭璟府 190㎡ ｜ 待办 <b>V37</b> ｜ 预算 <b>12/08 版</b> ｜ 🔴 CMA还没约！｜ 红线：12/9–10补漆 → 12月底 CMA 预检 → 1月中正式 → 1月底入住（春节2/6前）</div>
+    <div class="sub">安樾杭璟府 190㎡ ｜ 待办 <b>V39</b> ｜ 预算 <b>12/08 版</b> ｜ 🔴 CMA还没约！｜ 红线：12/9–10补漆 → 12月底 CMA 预检 → 1月中正式 → 1月底入住（春节2/6前）</div>
     <div class="syncline">
       <span class="pill" id="syncPill">☁️ 未连接</span>
       <span class="pill act" id="cfgBtn">云同步设置</span>
       <span class="pill act" id="delToggle">显示已删除</span>
-      <span class="pill">预算 ¥993,700</span><span class="pill ok">已付 ≈¥822,000</span><span class="pill warn">待付 ≈¥171,700</span>
+      <span class="pill">预算 ¥993,700</span><span class="pill ok">已付 ≈¥806,000</span><span class="pill warn">待付 ≈¥187,700</span>
     </div>
     <div class="prog">
       <div class="l1"><span>总进度</span><span id="pct">0%</span></div>
@@ -223,7 +223,7 @@
   </header>
 
   <div class="tabs">
-    <button id="tbTodo" class="on" onclick="showTab('todo')">📋 装修待办 V37</button>
+    <button id="tbTodo" class="on" onclick="showTab('todo')">📋 装修待办 V39</button>
     <button id="tbBuy" onclick="showTab('buy')">🛒 采购清单</button>
     <button id="tbBudget" onclick="showTab('budget')">💰 预算总览</button>
   </div>
@@ -231,226 +231,72 @@
   <div class="view on" id="v-todo">
 
     <div class="tcard">
-      <div class="okbar" style="margin-top:0"><b>一言概览（12/08）：</b>硬装+主材+家具+家电+窗帘全部收口 ✅。仅剩：<b>餐椅等到货 · 电梯间洞洞板未装 · 微波炉/电饭煲/地毯/挂画未买 · 卫浴五金挑选中 · 补漆12/9–10施工 · 🔴 CMA还没约</b>。10/1通风已满2个月+，开荒保洁12/6已完成，<b>1月底入住（春节 2/6 前）</b>。</div>
+      <div class="okbar" style="margin-top:0"><b>一句话（12/08）：</b><b>装修本体基本完工</b> —— 硬装 / 全屋定制 / 家具 / 家电 / 灯具 / 窗帘 / 美缝 / 开荒保洁 <b>全部收口 ✅</b>。现在只剩三条线：<b>① 施工收口</b>（补漆 12/9–10）<b>② 检测</b>（🔴 CMA 还没约）<b>③ 零星采购</b>（洞洞板 / 卫浴五金 / 地毯挂画 / 小家电 / 入住用品）。<b>1 月底入住（春节 2/6 前）</b>没有风险。</div>
       <table class="t" style="margin-top:8px">
-        <tr><th style="width:120px">红线</th><td>10/1 通风 ✅ → 12/6 开荒保洁 ✅ → <b>12/9–10 补漆</b> → <b>🔴 12月底 CMA 预检（还没约！）</b> → <b>1月中 CMA 正式</b> → <b>1月底入住（春节 2/6 前）</b></td></tr>
-        <tr class="now"><th>本阶段最急</th><td>🔴 <b>预约 CMA 检测机构</b>（12月底只剩3周！）· 🟡 <b>12/9–10 全屋补漆施工</b> · 餐椅等到货 · 电梯间洞洞板安装 · 卫浴五金下单</td></tr>
+        <tr><th style="width:110px">红线</th><td>10/1 通风 ✅ → 12/6 开荒保洁 ✅ → <b>12/9–10 补漆</b> → <b>🔴 12月底 CMA 预检（还没约）</b> → <b>1月中 CMA 正式</b> → <b>1月底入住</b></td></tr>
+        <tr class="now"><th>唯一红色</th><td>🔴 <b>CMA 检测机构还没约</b> —— 12 月底预检只剩 3 周，年底排期满，再拖就滑到 1 月，直接压入住</td></tr>
       </table>
     </div>
 
-    <div id="thisweek">
-<h2 class="sec">🔥 本周待办（12/08 周一 – 12/14 周日）</h2>
-<div class="tcard">
-<table class="t">
-<tr class="now"><td style="width:26px">1</td><td><b>📞 预约 CMA 检测机构</b><br><span class="mut">12月底预检只剩3周，年底排期满，本周必须打电话约档；同时约 1月中正式检测</span></td><td style="width:88px"><span class="chip risk">最急</span></td></tr>
-<tr class="now"><td>2</td><td><b>🎨 全屋补漆施工</b><br><span class="mut">12/9–10（周三周四），博洛尼两处+统一补漆一次性做完</span></td><td><span class="chip risk">12/9–10</span></td></tr>
-<tr><td>3</td><td><b>补漆后局部清洁</b><br><span class="mut">补漆完清一次灰，为 CMA 做准备</span></td><td><span class="chip todo">补漆后</span></td></tr>
-<tr><td>4</td><td><b>🛁 卫浴毛巾架/置物架 下单</b><br><span class="mut">台盆+镜柜不换，只做毛巾架和置物架（挑选中）</span></td><td><span class="chip todo">本周</span></td></tr>
-<tr><td>5</td><td><b>🚪 电梯间不锈钢洞洞板 安装</b><br><span class="mut">其他洞洞板（书房/儿童房）均已完成，只剩电梯间</span></td><td><span class="chip todo">本周</span></td></tr>
-</table>
-</div>
-
-<h2 class="sec">✅ 10/20–12/08 期间已办结</h2>
-<div class="tcard">
-<div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">
-<span class="chip done">不锈钢门套+柜+洞洞板(书房等)</span>
-<span class="chip done">厨房珐琅板墙面</span>
-<span class="chip done">博洛尼11/9收尾返修</span>
-<span class="chip done">全屋美缝+美容胶</span>
-<span class="chip done">开荒保洁 12/6</span>
-<span class="chip done">床头柜(全屋)</span>
-<span class="chip done">主卧斗柜</span>
-<span class="chip done">儿童房实木家具</span>
-<span class="chip done">书房家具(升降桌+工学椅)</span>
-<span class="chip done">茶几</span>
-<span class="chip done">电视85Q8S+安装</span>
-<span class="chip done">霍尼韦尔烟机+方太灶具+安装</span>
-<span class="chip done">大疆扫地机+戴森吸尘器+安装</span>
-<span class="chip done">餐厅吊灯+全屋灯具</span>
-<span class="chip done">窗帘挂装(已水洗)</span>
-<span class="chip done">除醛耗材更换</span>
-</div>
-</div>
-</div>
-
-<h2 class="sec">📅 12月 – 1月（入住收口）</h2><h2 class="sec">📅 一、10 月（剩余）</h2>
-
-    <div class="subh"><i></i>博洛尼返修 · 10.30 批次 <span class="c">5 项</span></div>
+    <h2 class="sec">🔥 本周（12/08 周一 – 12/14 周日）</h2>
     <div class="tcard">
       <table class="t">
-        <tr><td style="width:26px">1</td><td>玄关柜子改背景板 —— 按昨日现场沟通，<b>优化灯带设计方案</b></td><td style="width:66px"><span class="chip risk">10.30</span></td></tr>
-        <tr><td>2</td><td>书房侧贴尺寸错误 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>3</td><td>餐边柜「扫地机器人」门板尺寸错误 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>4</td><td>电视墙灯带 + 接收器 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>5</td><td>衣帽间门改 <b>180° 铰链</b></td><td><span class="chip risk">10.30</span></td></tr>
+        <tr class="now"><td style="width:26px">1</td><td><b>📞 打电话约 CMA 检测机构</b><br><span class="mut">12 月底预检 + 1 月中正式，<b>一次约两档</b>；有小孩建议按甲醛 ≤0.06 谈（国标 0.08）</span></td><td style="width:88px"><span class="chip risk">最急</span></td></tr>
+        <tr class="now"><td>2</td><td><b>🎨 全屋补漆施工（12/9 – 12/10 周三周四）</b><br><span class="mut">博洛尼两处小补漆（客厅隐形门上方吊顶 + 800 库天花板）+ 全屋统一补漆，一次做完</span></td><td><span class="chip risk">12/9–10</span></td></tr>
+        <tr><td>3</td><td><b>补漆后局部清洁</b><br><span class="mut">补漆是最<u>后一个产尘动作</u>，清完灰就进入 CMA 准备期（不再动土）</span></td><td><span class="chip todo">12/10后</span></td></tr>
+        <tr><td>4</td><td><b>🛁 卫浴毛巾架 + 置物架 下单</b><br><span class="mut">台盆、镜柜<b>都不换</b>（已定），只补毛巾架 + 置物架；挑选中</span></td><td><span class="chip todo">本周</span></td></tr>
+        <tr><td>5</td><td><b>🚪 电梯间不锈钢洞洞板 安装</b><br><span class="mut">全屋<b>唯一还没装</b>的洞洞板（书房 / 儿童房都已完成）· ¥10,000 预算内</span></td><td><span class="chip todo">本周</span></td></tr>
+        <tr><td>6</td><td><b>🪑 餐椅 ×4 到货验收</b><br><span class="mut">已下单，等货到就拆包散味</span></td><td><span class="chip todo">等货</span></td></tr>
       </table>
-      <div class="say" style="margin-top:8px">这批<b>室内产尘 + 动柜体</b>。另：<b>饮水机+蒸烤箱 顶部散热确认</b>（现场量尺寸拍照留底，博世保修前提）也放本月。<br><b>✅ 两处小补漆已交给博洛尼</b>：客厅隐形门上方吊顶 + 800 库天花板 —— <b>随时可补，不必等最后</b>。</div>
     </div>
 
-    <div class="subh g"><i></i>不锈钢件</div>
+    <h2 class="sec">📅 时间轴（12 月 – 1 月）</h2>
     <div class="tcard">
       <table class="t">
-        <tr class="now"><td style="width:150px">不锈钢门套</td><td><b>已安装 + 验收 ✅</b> <span class="chip done">10/12</span></td></tr>
-        <tr class="now"><td>客厅不锈钢柜</td><td><b>已生产中 → 预计 10/20 完成</b> → 到货安装（10 月下旬）<span class="chip todo">待安装</span></td></tr>
-        <tr><td>不锈钢洞洞板</td><td><b>延后到 11 月</b>（暂未确认）</td></tr>
+        <tr class="now"><th style="width:130px">12/9–10</th><td><b>全屋补漆</b>（最后一个产尘动作）→ 之后局部清灰</td></tr>
+        <tr class="now"><th>12 月中</th><td><b>软装收尾</b>：地毯（客厅 4×2m + 主卧）· 挂画摆件饰品 · 落地灯（待定）</td></tr>
+        <tr class="now"><th>12 月底</th><td>🔴 <b>CMA 预检</b>（封闭 12h，甲醛 ≤0.08；有小孩建议 ≤0.06）—— <b>机构还没约！</b></td></tr>
+        <tr><th>1 月中</th><td><b>CMA 正式检测</b>（制热 12h 闭窗）→ 拿报告</td></tr>
+        <tr><th>1 月中下</th><td>生活用品进场：床品被褥 / 厨具餐具 / 垃圾桶收纳 / 绿植</td></tr>
+        <tr><th>1 月底</th><td><b>入住前终保洁</b>（入住前 1–3 天）→ <b>入住 🎉（春节 2/6 前）</b></td></tr>
       </table>
     </div>
 
-    <div class="subh a"><i></i>珐琅板（厨房墙面）</div>
+    <h2 class="sec">✅ 已完成归档（10/20 – 12/08）</h2>
     <div class="tcard">
+      <div class="subh g"><i></i>硬装 / 施工收尾</div>
       <table class="t">
-        <tr class="now"><td style="width:150px">颜色 + 量尺</td><td><b>已确定 ✅</b> <span class="chip done">10/11</span></td></tr>
-        <tr class="now"><td>价格</td><td><b>谈定 ≈¥7,000 出头</b> <span class="chip done">已定 · 待施工</span>（原报价 ¥11,994 → <b>省 ≈¥5,000</b>）</td></tr>
+        <tr><td style="width:150px">不锈钢件</td><td>门套 ✅ · 客厅不锈钢柜 ✅ · 不锈钢台面 ✅ · 洞洞板（书房/儿童房）✅ <span class="chip done">全装完</span></td></tr>
+        <tr><td>厨房珐琅板</td><td>✅ 已安装（谈定 ≈¥7,000，原报价 ¥11,994 → 省 ≈¥5,000）</td></tr>
+        <tr><td>博洛尼返修</td><td>✅ 11/9 完成：3 项到件 + 3 项现场微调 + 2 项美容修复</td></tr>
+        <tr><td>全屋美缝 + 美容胶</td><td>✅ 已完成（3 卫 + 客厅地面）· ¥3,500</td></tr>
+        <tr><td>开荒保洁</td><td>✅ <b>12/6 周六全部完成</b></td></tr>
+        <tr><td>全屋智能</td><td>✅ 华为鸿蒙智家 已完成并验收（含尾款 ¥25,000 已结）</td></tr>
+        <tr><td>除醛耗材</td><td>✅ 已更换（炭包 / 活性锰）</td></tr>
       </table>
-    </div>
 
-    <div class="subh v"><i></i>家具 / 软装 · 其他</div>
-    <div class="tcard">
+      <div class="subh g"><i></i>家具 / 软装</div>
       <table class="t">
-        <tr class="now"><td style="width:150px">提前到 10 月</td><td><b>餐椅 ×6 · 床头柜 · 斗柜</b>（新家具 = 甲醛源，<b>越早进场越好</b>，纳入通风）</td></tr>
-        <tr><td>家具</td><td>儿童房实木家具 · 书房家具</td></tr>
-        <tr class="now"><td>餐厅吊灯</td><td><b>选型 + 安装</b>（<b>10 月内搞定</b>）· 预算 <b>¥2,000</b>（属「灯具 ¥10,000」的子项，单独列出，<b>不重复计</b>）</td></tr><tr><td>精装自带</td><td><b>新风 + 中央空调 ✅</b> → 入住后<b>除醛主力</b>（先清洗 + 换滤网）</td></tr><tr><td>除醛耗材</td><td>活性炭 / 活性锰 —— <b>炭包每 2 周暴晒、2–3 个月换新</b>；活性锰按厂家 <b>3–6 个月</b>；出现酸味=已饱和，立即换</td></tr>
-        <tr><td>其他</td><td>轨道插座 ×2 · 智能场景调试 · <b>800 库置物架安装</b>（无甲醛、不占关键路径，挑空档）</td></tr>
+        <tr><td style="width:150px">卧室</td><td>床头柜（全屋）✅ · 主卧斗柜 ✅ · 主卧床 + 次卧床 + 床垫 ✅</td></tr>
+        <tr><td>儿童房</td><td>✅ 实木成品全套进场（儿童床 + 床垫 + 玩具收纳柜 + 书架）· 珐琅板 + 洞洞板 + 毛毡板 已上墙</td></tr>
+        <tr><td>书房</td><td>✅ 升降桌 + 工学椅（清闲 OC1 Pro）+ 抽屉柜 + 不锈钢洞洞板 + 吸顶灯</td></tr>
+        <tr><td>客厅 / 餐厅</td><td>✅ 主沙发 + 茶几 + 沙发边几 + 餐桌 + 餐厅吊灯 + 餐边柜</td></tr>
+        <tr><td>窗帘</td><td>✅ 全屋已挂装（挂前已水洗）· ¥15,000</td></tr>
+        <tr><td>灯具</td><td>✅ 餐厅吊灯 + 全屋大部分灯具已安装</td></tr>
       </table>
-    </div>
 
-    <h2 class="sec">🗓 二、11 月</h2>
-
-    <div class="subh"><i></i>双11 采购（10/20 起下单，进场/安装时间灵活）</div>
-    <div class="tcard">
+      <div class="subh g"><i></i>家电（均已安装）</div>
       <table class="t">
-        <tr class="now"><td style="width:150px">大件</td><td>电视 85Q8S · 霍尼韦尔烟机 · 方太灶具</td></tr>
-        <tr><td>小家电</td><td>大疆扫地机 · 戴森 · 微波炉 / 电饭煲</td></tr>
-        <tr><td>软装</td><td>单人沙发 · 茶几 · 灯具 · 地毯 · 挂画</td></tr>
-      </table>
-      <div class="say" style="margin-top:8px">已付大件（冰箱/洗烘/蒸烤箱/直饮机）→ 统一 <b>11 月底–12 月中安装</b>（终保洁前）。</div>
-    </div>
-
-    <div class="subh a"><i></i>窗帘</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">窗帘布</td><td><b>安装</b>（挂前先水洗）→ 纳入通风期</td></tr>
-        <tr class="now"><td>主卧 · 全遮光</td><td>电动轨道布置 → <b>博洛尼补板一块</b>（方案调整中）</td></tr>
+        <tr><td style="width:150px">大家电</td><td>冰箱 利勃海尔 ✅ · 洗烘 博世 ✅ · 电视 海信 85Q8S ✅</td></tr>
+        <tr><td>厨房</td><td>蒸烤箱 博世 ✅ · <b>霍尼韦尔烟机 ✅ + 方太灶具 ✅（已安装）</b>· 直饮机 博世 ✅</td></tr>
+        <tr><td>清洁</td><td>大疆扫地机器人 ✅（已装）· 戴森吸尘器 ✅</td></tr>
       </table>
     </div>
 
-    <div class="subh"><i></i>卫浴五金（暂未确认）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">要做</td><td><b>台盆 + 毛巾 / 置物架</b> <span class="chip todo">待确认</span></td></tr>
-        <tr><td>先不换</td><td>镜柜</td></tr>
-      </table>
-    </div>
+    <div class="tcard" style="background:#fbfbfd"><div style="font-size:12.5px;color:var(--muted)">待办版本：<b>V39（2026-12-08 重构）</b> ｜ 已剔除全部 10–11 月历史无效项（博洛尼 10.30 批次 / 珐琅板 / 美缝 / 窗帘 / 灶具 等均已完成）</div></div>
+  </div>
 
-    <div class="subh"><i></i>不锈钢洞洞板</div>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:150px">安装</td><td>延后到 11 月 <span class="chip todo">暂未确认</span></td></tr>
-      </table>
-    </div>
-
-    <div class="subh r"><i></i>博洛尼返修 · 11 月</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">电视柜墙板 + 抽屉 · 重补</td><td><b>11.13</b>（全套最晚一项）</td></tr>
-        <tr><td>新增 · 未确认</td><td>主卧窗帘全遮光补板 · 电视柜加湿器壁炉地柜开孔安装 · 岛台厨房侧施工磨损更换 <span class="chip todo">待确认工期 / 费用</span></td></tr>
-      </table>
-    </div>
-
-    <div class="subh"><i></i>美缝（全屋 · 一次做完）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">范围</td><td><b>3 个卫生间 + 客厅地面</b>（不分批，一次做完）<span class="chip done">颜色已定</span></td></tr>
-        <tr class="now"><td>建议时间</td><td><b>11 月中下旬</b> —— 排在「博洛尼全部收口(11.13) + <b>卫生间五金打孔</b>」之后、<b>家具软装大面积进场之前</b>；再晚缝隙会被家具遮挡做不全</td></tr><tr><td>与打孔关系</td><td>范围仅 <b>3 卫墙地砖 + 客厅地砖</b>，影响面小 —— 只需保证 <b>卫生间墙砖打孔（毛巾架/置物架）+ 客厅地面低处打孔</b> 排在其前；高处灯/挂画/窗帘打孔垫纸清扫即可</td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>美缝铁律：</b>干燥 · 清洁 · 无尘 · 旁无施工；做完 <b>24–48h 不踩不沾水</b>。</div>
-    </div>
-
-    <h2 class="sec">🟠 三、11 月底 – 12 月初（收尾）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><th style="width:130px">统一补漆</th><td>灯具/挂画/窗帘/家电等 <b>所有打孔安装结束后</b>统一补（两处小补漆已交博洛尼，不在此列）</td></tr>
-        <tr><th>大件电器</th><td>到货安装（终保洁前）</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🟢 四、12 月 – 1 月（入住收口）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><th style="width:150px">持续通风</th><td>10/1 起满 3 个月 · <b>新风 + 中央空调辅助</b>（关窗时开新风）</td></tr>
-        <tr class="now"><th>CMA 预检</th><td><b>12 月底</b>（封闭 12h，甲醛 ≤0.08；有小孩建议 ≤0.06）→ <b>发现问题早处理</b></td></tr>
-        <tr class="now"><th>CMA 正式检测</th><td><b>1 月中</b>（入住前；制热 12h 闭窗）</td></tr>
-        <tr><th>入住前终保洁</th><td>专业队 · <b>1 月底入住前 1–3 天</b>（贴近入住，避免再落灰）</td></tr>
-        <tr><th>生活用品进场</th><td>床品被褥 · 厨具餐具 · 垃圾桶收纳 · 绿植</td></tr>
-        <tr><th>入住</th><td><b>1 月底（春节 2/6 前）</b> 🎉</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🧹 五、保洁节点（七道）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:26px">①</td><td>全屋定制进场前 · 开荒 <span class="chip done">已做</span></td><td style="width:80px"><span class="chip done">9 月前</span></td></tr>
-        <tr><td>②</td><td>墙布施工前 · 除尘（2–3h） <span class="chip done">已做</span></td><td><span class="chip done">9/20</span></td></tr>
-        <tr><td>③</td><td>墙布完工次日 · 局部（地面+柜顶+柜内+撕膜） <span class="chip done">已做</span></td><td><span class="chip done">9/22–23</span></td></tr>
-        <tr><td>④</td><td>安装类（智能/不锈钢柜/家电/家具/窗帘）→ <b>不单独做</b>，留给 ⑥⑦</td><td><span class="chip risk">不做</span></td></tr>
-        <tr class="now"><td>⑤</td><td><b>美缝前清洁</b>（美缝前提：干净 · 干燥 · 无尘）</td><td><span class="chip todo">11 月</span></td></tr>
-        <tr class="now"><td>⑥</td><td><b>CMA 前除尘 + 撕膜</b>（所有包装拆净，柜门抽屉全开）</td><td><span class="chip todo">12 月底</span></td></tr>
-        <tr class="now"><td>⑦</td><td><b>入住前终保洁</b>（专业队 ¥1,500–2,500/190㎡，含柜内外/玻璃/厨卫/除胶/灯槽/窗轨）</td><td><span class="chip todo">1 月底</span></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>法则：</b>下一次保洁 = <b>等「最后一个会掉灰的动作」结束后</b>（开孔/切割/打磨/贴胶/贴墙布/撕膜/拆包装）。终保洁必须压在<b>入住前 1–3 天</b>，不能提前。</div>
-    </div>
-
-    <h2 class="sec">✅ 已完成（10/14 更新）</h2>
-    <div class="tcard">
-      <div style="font-size:13.5px;line-height:2.1">
-        <span class="chip done">墙布 ✅9/21</span> <span class="chip done">阳台吊顶+柜 ✅</span>
-        <span class="chip done">厨房不锈钢台面 ✅</span> <span class="chip done">电梯厅鞋柜 ✅</span>
-        <span class="chip done">主沙发 / 主卧床 / 客房床 ✅</span> <span class="chip done">岩板 + 餐桌 ✅10/11</span>
-        <span class="chip done">全屋智能验收 ✅10/11</span> <span class="chip done">窗帘电机 ✅10/11</span>
-        <span class="chip done">踢脚线 ✅10/12</span> <span class="chip done">不锈钢门套 ✅10/12</span>
-        <span class="chip done">博洛尼整改 10/11 批次（除 #9-3）</span> <span class="chip done">燃气开户点火 ✅</span> <span class="chip done">宽带入网 500M ✅</span> <span class="chip done">台面灶孔已开 ✅</span>
-      </div>
-    </div>
-
-    
-<div class="tcard">
-<h3>🟡 剩余待办（13项）</h3>
-<table class="t">
-<tr class="now"><th style="width:80px">🔴 CMA</th><td><b>还没约！</b>12月底预检 → 1月中正式</td></tr>
-<tr><td>餐椅 ×4</td><td>已下单，等到货</td></tr>
-<tr><td>电梯间洞洞板</td><td>没装（其他洞洞板均已完成）</td></tr>
-<tr><td>卫浴毛巾架/置物架</td><td>挑选中</td></tr>
-<tr><td>微波炉 + 电饭煲</td><td>没买</td></tr>
-<tr><td>地毯（客厅+主卧）</td><td>没买</td></tr>
-<tr><td>挂画/摆件/饰品</td><td>没买</td></tr>
-<tr><td>客厅落地灯</td><td>待定要不要买</td></tr>
-<tr><td>床品被褥+四件套</td><td>入住前买</td></tr>
-<tr><td>厨具餐具</td><td>入住前买</td></tr>
-<tr><td>垃圾桶+收纳小件</td><td>入住前买</td></tr>
-<tr><td>绿植</td><td>入住前买</td></tr>
-<tr><td>入住前终保洁</td><td>CMA后、入住前1-3天</td></tr>
-</table>
-</div>
-
-<div class="tcard">
-<div class="okbar"><b>💰 尾款状态（12/08）</b><br>
-✅ 华为全屋智能尾款 ¥25,000 —— <b>已结</b><br>
-✅ 厨房不锈钢台面尾款 ¥4,300 —— <b>已结</b><br>
-✅ 阳台柜+吊顶尾款 ¥1,800 —— <b>已结</b><br>
-✅ 客厅不锈钢柜尾款 ¥1,000 —— <b>已结（谈定 ¥7,000）</b><br>
-✅ 不锈钢门套 ¥1,300 —— <b>已付清</b><br>
-✅ 厨房珐琅板 ≈¥7,000 —— <b>已付清</b><br>
-✅ 美缝+美容胶 ¥3,500 —— <b>已付清</b><br>
-✅ 窗帘 ¥15,000 —— <b>已付清</b><br>
-✅ 床垫尾款 ¥3,000 —— <b>已付清</b></div>
-</div>
-
-<div class="tcard">
-<div class="okbar" style="margin-top:0"><b>预算口径（12/08 估算）：</b>总 <b>¥993,700</b>｜已付 <b>≈¥822,000</b>｜待付 <b>≈¥171,700</b>。待付大头：<b>契税 ¥112,500</b>。剩余采购（微波炉/电饭煲/地毯/挂画/洞洞板/卫浴五金/生活用品等）约 ¥2-3万。CMA+终保洁约 ¥3,000-5,000。</div>
-</div>
-
-<div class="tcard" style="background:#fbfbfd"><div style="font-size:12.5px;color:var(--muted)">待办版本：<b>V37（2026-12-08）</b> ｜ 上版 V35(10/19) ｜ 皇上10/20至今全部进展已并入</div></div>
-<div class="view" id="v-buy">
+  <div class="view" id="v-buy">
 
   <div class="tools">
     <button class="tb primary" id="btnPrint">🖨 打印 / 存 PDF</button>
@@ -459,152 +305,111 @@
     <button class="tb" id="btnReset">↺ 清空打勾</button>
   </div>
   <div class="hint" id="storeHint">改动会自动保存：连了云端就同步到仓库，没连就只存本机浏览器。</div>
-  <div class="say">
 
-    <div class="card" style="border:2px solid #1d4ed8">
-    <div class="bh"><span class="idx" style="background:#1d4ed8">本月</span>🛒 本月采购清单（10/20 起下单）<span class="cnt">6 个空间</span></div>
-    <div class="bmeta">📅 <span class="t">10/20 双11 开启 → 本月内下单</span> ｜ 统一规则：<b>大件勾「延迟发货」</b>，家具/布艺到货即拆包散味；带安装的走「预约安装」，进场留到 11 月底后。</div>
+  <div class="card" style="border:2px solid #dc2626">
+    <div class="bh"><span class="idx" style="background:#dc2626">剩余</span>🛒 还没买的（17 项 · 12/08 口径）<span class="cnt">按时间排</span></div>
+    <div class="bmeta">📅 <span class="t">本周 → 12 月中 → 入住前</span> ｜ 已完成 25 项全部归档到最下面「✅ 已完成」批次，不占待办。</div>
     <table class="t" style="margin-top:6px">
-      <tr><th style="width:96px">🛋 客厅</th><td>电视（<b>延迟发货</b>） · <b>扫地机器人</b> · <b>戴森吸尘器</b> · <b>洗地机</b> · <b>玄关电子画屏</b></td></tr>
-      <tr><th style="width:96px">🧸 儿童房</th><td><b>玩具收纳柜 + 书架</b> · <b>珐琅板 + 洞洞板 + 毛毡板墙面</b> · <b>儿童床 + 床垫</b></td></tr>
-      <tr><th style="width:96px">🍽 餐厅</th><td><b>餐边柜</b> · <b>餐椅</b> · <b>吊灯</b></td></tr>
-      <tr><th style="width:96px">📚 书房</th><td><b>升降桌</b> · <b>工学椅</b> · <b>不锈钢洞洞板</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛏 主卧</th><td><b>床头柜</b> · <b>床尾柜</b> · <b>首饰内衣柜</b></td></tr>
-      <tr><th style="width:96px">🛏 次卧</th><td><b>床头柜</b> · <b>床尾柜</b></td></tr>
+      <tr class="now"><th style="width:100px">🔴 本周</th><td><b>电梯间不锈钢洞洞板 ¥10,000</b> · <b>卫浴毛巾架 + 置物架 ¥1,000</b> · <span style="color:#c62828">补漆 12/9–10（施工，非采购）</span> · <span style="color:#c62828">CMA 约档（最急）</span> · 餐椅 ×4 ¥3,000 <i>（已下单等货）</i></td></tr>
+      <tr><th style="width:100px">🟠 12月中</th><td><b>地毯 客厅 4×2m</b>（待估） · <b>地毯 主卧</b>（待估） · <b>挂画 / 摆件 / 饰品</b>（待估） · <b>客厅落地灯</b>（待定买不买，¥1,500–3,000）</td></tr>
+      <tr><th style="width:100px">🟡 入住前</th><td><b>微波炉 ¥1,000</b> · <b>电饭煲 ¥1,000</b> · <b>床品被褥 + 四件套 ¥3,000</b> · <b>厨具餐具 ¥3,500</b> · <b>垃圾桶 + 收纳小件 ¥1,500</b> · <b>绿植 ¥1,000</b> · <b>搬家 ¥3,000</b></td></tr>
+      <tr class="now"><th>✅ 入住前必做</th><td><b>CMA 正式检测 ¥2,000（1月中）</b> · <b>入住前终保洁 ¥2,000–2,500（入住前 1–3 天）</b></td></tr>
+      <tr><th>💭 兴趣</th><td>B&amp;O 音响 ¥10,000 · 投影仪 ¥6,000 <i>（非必需，入住后再说）</i></td></tr>
     </table>
-    <div class="say" style="margin-top:8px">⚠️ 与上面「双11 正式清单 19 项」的差别：<b>本单多了客厅 5 件家电 + 餐厅吊灯</b>；19 项那张是家具软装主清单。两处金额见下方按房间台账。</div>
+    <div class="say" style="margin-top:8px"><b>剩余金额口径：</b>预算内待付 <b>≈¥40,200</b>（洞洞板 10,000 + 家电 21,000 + 其他 9,200）；<b>预算外待估</b>：地毯 ×2 + 挂画饰品 <b>需皇上给个档位</b>。<br>
+    <b>另外两笔大的不在这张表里：</b>契税 <b>¥112,500</b>（办证前必缴）+ 备用金 <b>¥35,000</b>（机动兜底）。</div>
   </div>
 
   <div class="card" style="border:2px solid #0f766e">
-    <div class="bh"><span class="idx" style="background:#0f766e">双11</span>🛒 双11 正式采购清单（19 项 · 10/19 定版）<span class="cnt">19 项</span></div>
-    <div class="bmeta">📅 <span class="t">10/20 预售 → 11/11</span> ｜ 家具类<b>不延迟发货</b>（11/10 前到，先散味）；带安装的选「<b>预约安装</b>」留到 11 月底后。</div>
+    <div class="bh"><span class="idx" style="background:#0f766e">本周</span>📌 本周下单要点<span class="cnt">4 条</span></div>
     <table class="t" style="margin-top:6px">
-      <tr><th style="width:96px">🧸 儿童房</th><td><b>儿童床 + 玩具收纳柜 + 书架（含床垫）</b> · <b>珐琅板</b> · <b>洞洞板 + 毛毡板</b></td></tr>
-      <tr><th style="width:96px">📚 书房</th><td><b>书桌（电动升降）</b> · <b>工学椅 清闲 OC1 Pro</b> · <b>洞洞板</b> · <b>可移动抽屉柜</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛏 主卧</th><td><b>床头柜</b> · <b>床尾杂物柜</b> · <b>首饰 / 内衣边柜</b> · <b>地毯</b></td></tr>
-      <tr><th style="width:96px">🛏 老人房</th><td><b>床头柜</b> · <b>床尾杂物柜</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛋 餐客厅</th><td><b>餐边收纳柜</b> · <b>沙发边几</b> · <b>餐椅 ×4</b> · <b>地毯 4m × 2m</b></td></tr>
+      <tr><td style="width:26px">1</td><td><b>CMA 是唯一红色，先打电话</b>：12 月底预检 + 1 月中正式一次约两档。年底检测机构排期满，越拖越贵越难约。</td></tr>
+      <tr><td>2</td><td><b>补漆（12/9–10）必须排在所有打孔安装之后</b>：洞洞板、毛巾架、挂画这些要打孔的，能这周打的先打完，别补完漆再打孔。</td></tr>
+      <tr class="now"><td>3</td><td><b>顺序提醒</b>：洞洞板 / 毛巾架打孔 → <b>12/9–10 补漆</b> → 清灰 → CMA 预检。反了就要二次补漆。</td></tr>
+      <tr><td>4</td><td><b>地毯 / 挂画 / 落地灯先别急</b>：等补漆结束、家具全落位再买，尺寸颜色才不会错。</td></tr>
     </table>
-    <div class="say" style="margin-top:8px">⚠️ 这 19 项是皇上 10/19 亲定的<b>真正双11 清单</b>；电视 / 灶具 / 扫地机 / 吸尘器 / 洗地机 / 落地灯 / 挂画 / 全身镜 / 飘窗 / 微波炉 / 电饭煲 / 窗帘 / 画屏 / 玄关柜 <b>已移到「第5批 · 双11 之外 · 待定」</b>，不丢，要买时说一声移回来。</div>
   </div>
 
   <div class="card" style="border:2px solid #7c3aed">
-    <div class="bh"><span class="idx" style="background:#7c3aed">11月</span>🛒 11 月采购清单（本月之外 · 剩余汇总）<span class="cnt">11 组 · 29 项</span></div>
-    <div class="bmeta">📅 <span class="t">11 月 · 双11 第二波（11/1–11/11）下单 → 11 月底前到</span> ｜ 家具/布艺到货即拆包散味；<b>上墙件（窗帘/挂画/灯具）等补漆前不装</b>，美缝排在 11 月中下旬。</div>
+    <div class="bh"><span class="idx" style="background:#7c3aed">已办</span>✅ 已完成归档（25 项 · 10/20–12/08）<span class="cnt">可打勾核对</span></div>
+    <div class="bmeta">📅 <span class="t">全部已完成</span> ｜ 保留明细备查：花了多少、买的什么型号、什么价。要重新买时说一声移回待办。</div>
     <table class="t" style="margin-top:6px">
-      <tr><th style="width:110px">🛋 客厅</th><td><b>地毯 4m × 2m</b> · <b>落地灯</b> · <b>挂画 / 摆件 / 饰品</b> · <b>绿植（含盆器，11 月底进）</b></td></tr>
-      <tr><th style="width:110px">🛏 主卧</th><td><b>地毯</b> · <b>挂墙全身镜</b> · <b>床品被褥 + 四件套</b></td></tr>
-      <tr><th style="width:110px">🛏 次卧</th><td><b>吸顶灯</b> · <b>飘窗桌</b> · <b>飘窗垫</b></td></tr>
-      <tr><th style="width:110px">📚 书房</th><td><b>可移动抽屉柜</b> · <b>单人沙发床</b></td></tr>
-      <tr><th style="width:110px">🍳 厨房</th><td><b>微波炉</b> · <b>电饭煲</b> · <b>厨具餐具</b></td></tr>
-      <tr><th style="width:110px">🚿 卫生间</th><td><b>浴室台盆</b> · <b>卫浴五金（毛巾架 / 置物架 / 挂钩）</b></td></tr>
-      <tr><th style="width:110px">🌿 阳台</th><td><b>阳台躺椅 + 茶几</b></td></tr>
-      <tr><th style="width:110px">🚪 玄关 / 电梯厅</th><td><b>不锈钢洞洞板</b> · <b>门垫 / 地垫</b> · <b>玄关展示小柜</b></td></tr>
-      <tr><th style="width:110px">🏠 全屋</th><td><b>窗帘（挂前先水洗）</b> · <b>垃圾桶 + 收纳小件</b> · <b>甲醛检测仪</b></td></tr>
-      <tr><th style="width:110px">🧹 施工收尾</th><td><b>全屋美缝 + 美容胶（11 月中下旬）</b> · <b>统一补漆（11 月底，打孔安装全结束后）</b></td></tr>
-      <tr><th style="width:110px">🎧 兴趣 / 看情况</th><td><b>B&amp;O 音响</b> · <b>投影仪</b> · <b>电脑</b></td></tr>
+      <tr><td style="width:100px">家电</td><td>电视 海信 85Q8S ¥14,000 · 霍尼韦尔烟机 ¥8,000 · 方太灶具 ¥4,000 · 大疆扫地机 ¥5,000 · 戴森吸尘器 ¥3,000 · 冰箱/洗烘/蒸烤箱/直饮机（早前已付）</td></tr>
+      <tr><td>家具</td><td>儿童床+床垫+收纳柜+书架 ¥15,000 · 书房升降桌+工学椅+抽屉柜 ¥10,700 · 床头柜（全屋）· 主卧斗柜 ¥10,000 · 茶几+边几</td></tr>
+      <tr><td>灯具</td><td>餐厅吊灯 ¥2,000 · 全屋大部分灯具</td></tr>
+      <tr><td>软装 / 主材</td><td>窗帘全屋 ¥15,000（已水洗挂装）· 厨房珐琅板 ≈¥7,000 · 儿童房珐琅板 ¥2,000 · 洞洞板 书房 ¥2,000 / 儿童房 ¥1,000</td></tr>
+      <tr><td>施工</td><td>全屋美缝+美容胶 ¥3,500 · 博洛尼 11 月返修 · 开荒保洁（12/6）· 不锈钢门套/柜/台面 ¥17,600 · 全屋智能 ¥50,000</td></tr>
     </table>
-    <div class="say" style="margin-top:8px">📌 <b>不在本单里的</b>：① 已买/已定（烟机方太X20 · 不锈钢柜 · 厨房珐琅板 · 岩板 · 餐桌 · 主次卧床 · 床垫 · 踢脚线 · 不锈钢门套）；② 本月/双11 清单里（客厅 5 件家电 · 儿童房 3 · 餐厅 3 · 书房 4 · 主卧 3 · 次卧 2）。⚠️ <b>灶具 ¥4,000 必须 10/20 单独下单</b>（周末跟烟机一起装），不在 11 月。</div>
   </div>
 
-  <div class="vsw"><button id="vbRoom" class="on">🏠 按房间（时间标签 = 下单窗口）</button></div>
+  <div class="vsw"><button id="vbRoom">🏠 按房间</button><button id="vbBatch" class="on">📦 按批次</button></div>
   <div id="app"></div>
-
-  <div class="card">
-    <div class="bh"><span class="idx">¥</span>已在途 · 待付尾款（不属于新采购）</div>
-    <div class="money">已买/已定、只差尾款或等安装的，不是新买的东西——去《装修待办》跟。
-      <table>
-        <tr><td>全屋智能（华为鸿蒙智家）尾款</td><td style="text-align:right"><b>¥25,000</b></td></tr>
-        <tr><td>客厅不锈钢柜尾款（谈定 ¥7,000，已付 ¥6,000 · <b>10/20 发货 → 本周到货安装</b>，验货后再付）</td><td style="text-align:right"><b>¥1,000</b></td></tr>
-        <tr><td>烟机 <b>方太 X20</b>（<b>已购 ✅</b>，实付金额待补 · 等珐琅板装完再进场）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>工学椅 <b>清闲 OC1 Pro</b>（<b>已定款 ✅</b>，线下购买 · 待合适时机下单送货）</td><td style="text-align:right">待下单</td></tr>
-        <tr><td>轨道插座 ×2（<b>已安装完成 ✅</b> · 从采购清单移除）</td><td style="text-align:right">已完成</td></tr>
-        <tr><td>加湿器 → <b>火焰加湿壁炉</b>（<b>已购 ✅</b> · 从采购清单移除）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>床垫尾款（总 ¥21,000，已付 ¥18,000）</td><td style="text-align:right"><b>¥3,000</b></td></tr>
-        <tr><td>厨房不锈钢台面（已付清 ✅ 9/15 已装）</td><td style="text-align:right">¥9,300 已付</td></tr>
-        <tr><td>不锈钢门套（已付清 ✅ 10/12 验收）</td><td style="text-align:right">¥1,300 已付</td></tr>
-        <tr><td>阳台柜 + 吊顶 + 塑木（已付清 ✅ 完工）</td><td style="text-align:right">¥18,800 已付</td></tr>
-        <tr><td>岩板（岛台台面，<b>已全额付清</b> ¥8,000，国庆后安装）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>餐桌（<b>已定</b>，已付款）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>800 库置物架（已付 ¥1,500，货到待装）· 怪物拉篮 ¥2,000（已付）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>大件电器（冰箱/洗烘/蒸烤箱/直饮机，已购）</td><td style="text-align:right">11月底–12月中安装</td></tr>
-      </table>
-      <div style="margin-top:6px;color:#6b7280">※ 博洛尼 ¥350,000 已付清；<b>踢脚线 10/12 已完成</b>（预算表未单列，含在硬装 ¥50,000 内）。</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="bh"><span class="idx">!</span>三个"别买早"的坑</div>
-    <div class="warn"><b>① 别让双11大件 11 月前送到工地</b>——还没保洁、安装位没定型。下单统一约"延迟发货 + 预约安装"。</div>
-    <div class="warn"><b>② 墙布/岩板完成前别买"上墙件"</b>（灯具、挂画、电视壁挂、镜柜）——二次脏、二次打孔。</div>
-    <div class="warn"><b>③ 量尺前别买尺寸件</b>（餐桌椅、茶几、床头柜）——按岛台↔餐边柜实际净空定。</div>
-    <div class="say">排序四问：① 甲醛/异味源？→ 越早越好 ② 要现场量尺？→ 排在该工序之后 ③ 有大促价差不急用？→ 压双11预售 ④ 装饰/易碎最终落位？→ 保洁后、家具进场后</div>
-  </div>
-
   </div>
 
   <div class="view" id="v-budget">
     <div class="bhero">
-      <div class="bkpi"><div class="k">总预算</div><div class="v">¥993,400</div></div>
-      <div class="bkpi p"><div class="k">已付</div><div class="v">¥681,000</div></div>
-      <div class="bkpi d"><div class="k">待付</div><div class="v">¥312,400</div></div>
+      <div class="bkpi"><div class="k">总预算</div><div class="v">¥993,700</div></div>
+      <div class="bkpi p"><div class="k">已付</div><div class="v">≈¥806,000</div></div>
+      <div class="bkpi d"><div class="k">待付</div><div class="v">≈¥187,700</div></div>
     </div>
     <div class="barwrap">
-      <div class="t"><span>已付进度 68.2%</span><span>还剩 31.8%</span></div>
-      <div class="track"><i></i></div>
+      <div class="t"><span>已付进度 81.1%</span><span>还剩 18.9%</span></div>
+      <div class="track"><i style="width:81.1%"></i></div>
+    </div>
+
+    <div class="tcard" style="background:#fffdf5;border-left:4px solid #f5a524">
+      <div style="font-size:13px"><b>⚠️ 12/08 重算口径说明</b><br>
+      10/14 基线是 <b>已付 ¥681,000 / 待付 ¥312,700</b>。这段时间皇上又付了一大笔（华为尾款 25,000 · 珐琅板 7,000 · 不锈钢柜尾款 1,000 · 美缝 3,500 · 窗帘 15,000 · 床垫尾款 3,000 · 儿童房家具 15,000 · 书房家具 10,700 · 灯具 8,000 · 客厅家具 5,000 · 电视 14,000 · 烟机灶具 12,000 · 扫地机+戴森 8,000 · 开荒保洁 2,000），<b>共约 ¥129,200 从待付转为已付</b>。<br>
+      → 现值：<b>已付 ≈¥806,000 / 待付 ≈¥187,700</b>。<b>已付为推算值，请皇上核对实际支出</b>（差几千属正常，逐笔账单只有您那有）。</div>
     </div>
 
     <h2 class="sec">🔴 大额待支出项（单笔 ≥ ¥10,000）</h2>
     <div class="tcard">
       <table class="t bigl">
         <tr><th style="width:200px">项目</th><th style="width:100px" class="r">金额</th><th>说明 / 时间</th></tr>
-        <tr class="now"><td><b>契税（1.5%）</b></td><td class="amt">¥112,500</td><td>办证前必缴 —— 收房固定费用</td></tr>
-        <tr><td>备用金（机动）</td><td class="amt">¥35,000</td><td>9/28 后新增项靠它兜底</td></tr>
-        <tr><td>全屋智能尾款（华为）</td><td class="amt">¥25,000</td><td>已验收 ✅ 可结</td></tr>
-        <tr><td>兴趣件（音响/咖啡机/投影）</td><td class="amt">¥18,000</td><td>非必需，双11 按需</td></tr>
-        <tr><td>儿童家具</td><td class="amt">¥15,000</td><td>实木成品 · 年底前进场（甲醛源，宜早）</td></tr>
-        <tr><td>电视（海信）</td><td class="amt">¥14,000</td><td>双11（10/19 更新价）</td></tr>
-        <tr><td>书房家具</td><td class="amt">¥10,700</td><td>升降桌 ¥7,000 + 工学椅 OC1 Pro ¥3,700</td></tr>
-        <tr><td>灯具 &amp; 饰品</td><td class="amt">¥10,000</td><td>保洁后、家具进场后</td></tr>
-        <tr><td>厨房珐琅板</td><td class="amt">¥7,000</td><td>✅ 已谈定（原报价 ¥11,994）· 待施工</td></tr>
-        <tr><td>不锈钢洞洞板</td><td class="amt">¥10,000</td><td>延后 11 月</td></tr>
-        <tr class="sum"><td><b>以上合计</b></td><td class="amt">¥257,200</td><td><b>占待付 82%</b> —— 其余 18% 是零散小项</td></tr>
+        <tr class="now"><td><b>契税（1.5%）</b></td><td class="amt">¥112,500</td><td>办证前必缴 —— <b>不是装修钱</b>，是收房固定费用</td></tr>
+        <tr><td>备用金（机动）</td><td class="amt">¥35,000</td><td>新增项 / 超支兜底，未花完就留着</td></tr>
+        <tr><td>不锈钢洞洞板（电梯间）</td><td class="amt">¥10,000</td><td>🔴 <b>全屋唯一未装</b>，本周装</td></tr>
+        <tr><td>兴趣件（音响/投影）</td><td class="amt">¥16,000</td><td>非必需，入住后再说</td></tr>
+        <tr class="sum"><td><b>以上合计</b></td><td class="amt">¥173,500</td><td><b>占待付 92%</b> —— 其余 8% 是零散小项</td></tr>
       </table>
+      <div class="say" style="margin-top:8px"><b>关键结论：</b>待付 ¥187,700 里，<b>契税 112,500 + 备用金 35,000 = ¥147,500（78%）不是「欠装修公司的钱」</b>。<br>
+      → <b>装修本体真正待付只有 ≈¥40,200</b>（洞洞板 10,000 + 微波炉/电饭煲 2,000 + 兴趣 16,000 + CMA 2,000 + 终保洁 2,500 + 搬家 3,000 + 零散 4,700）。</div>
     </div>
 
-    <h2 class="sec">📊 五大项进度</h2>
+    <h2 class="sec">📊 五大项进度（12/08）</h2>
       <div class="bbig">
-        <div class="hd"><span class="nm">收房固定费用</span><span class="pc">18%</span></div>
+        <div class="hd"><span class="nm">收房固定费用</span><span class="pc">17.6%</span></div>
         <div class="track"><i style="width:17.6%"></i></div>
         <div class="l1"><span>总 ¥136,500</span><span class="ok">已付 ¥24,000</span><span class="du">待付 ¥112,500</span></div>
-        <div class="bnote">契税 ¥112,500 占绝对大头（办证前必须付）</div>
+        <div class="bnote">只剩契税 ¥112,500（办证前缴）· 维修基金 + 物业费已付清 ✅</div>
       </div>
       <div class="bbig">
-        <div class="hd"><span class="nm">全屋定制</span><span class="pc">92%</span></div>
-        <div class="track"><i style="width:91.6%"></i></div>
-        <div class="l1"><span>总 ¥542,200</span><span class="ok">已付 ¥499,200</span><span class="du">待付 ¥43,000</span></div>
-        <div class="bnote">待付：全屋智能尾款 ¥25,000 + 珐琅板 ¥7,000 + 洞洞板 ¥10,000 + 不锈钢柜尾款 ¥1,000</div>
+        <div class="hd"><span class="nm">全屋定制</span><span class="pc">98.2%</span></div>
+        <div class="track"><i style="width:98.2%"></i></div>
+        <div class="l1"><span>总 ¥542,200</span><span class="ok">已付 ¥532,200</span><span class="du">待付 ¥10,000</span></div>
+        <div class="bnote">✅ 华为智能尾款 ¥25,000 / 珐琅板 ¥7,000 / 不锈钢柜尾款 ¥1,000 全部已结 ｜ <b>只剩电梯间不锈钢洞洞板 ¥10,000</b></div>
       </div>
       <div class="bbig">
-        <div class="hd"><span class="nm">软装</span><span class="pc">62%</span></div>
-        <div class="track"><i style="width:62.0%"></i></div>
-        <div class="l1"><span>总 ¥154,500</span><span class="ok">已付 ¥97,000</span><span class="du">待付 ¥57,500</span></div>
-        <div class="bnote">待付：儿童/书房家具 ¥25,000 · 卧室家具 ¥13,000 · 灯具饰品 ¥10,000（<b>含餐厅吊灯 ¥2,000</b>） · 客厅家具 ¥8,000 · 窗帘尾款 ¥1,500</div>
+        <div class="hd"><span class="nm">软装</span><span class="pc">96.8%</span></div>
+        <div class="track"><i style="width:96.8%"></i></div>
+        <div class="l1"><span>总 ¥154,500</span><span class="ok">已付 ¥149,500</span><span class="du">待付 ¥5,000</span></div>
+        <div class="bnote">✅ 儿童/书房家具 ¥25,000 · 卧室家具 ¥13,000 · 窗帘尾 ¥1,500 · 床垫尾 ¥3,000 全部已结 ｜ 待付：餐椅 ¥3,000（已下单）· 挂画饰品 ¥2,000</div>
       </div>
       <div class="bbig">
-        <div class="hd"><span class="nm">家电</span><span class="pc">52%</span></div>
-        <div class="track"><i style="width:52.2%"></i></div>
-        <div class="l1"><span>总 ¥115,000</span><span class="ok">已付 ¥60,000</span><span class="du">待付 ¥55,000</span></div>
-        <div class="bnote">待付：双11 主战场（电视/厨电/小家电/兴趣件）；较 9/22 版<b>删掉「电脑 ¥30,000」</b> → 大项预算 −3 万</div>
+        <div class="hd"><span class="nm">家电</span><span class="pc">81.7%</span></div>
+        <div class="track"><i style="width:81.7%"></i></div>
+        <div class="l1"><span>总 ¥115,000</span><span class="ok">已付 ¥94,000</span><span class="du">待付 ¥21,000</span></div>
+        <div class="bnote">✅ 电视 ¥14,000 · 烟机 ¥8,000 · 灶具 ¥4,000 · 扫地机 ¥5,000 · 戴森 ¥3,000 全部已付 ｜ 待付：微波炉/电饭煲 ¥2,000 + <b>兴趣件 ¥16,000</b> + 零散 ¥3,000</div>
       </div>
       <div class="bbig">
-        <div class="hd"><span class="nm">其他</span><span class="pc">2%</span></div>
-        <div class="track"><i style="width:1.9%"></i></div>
-        <div class="l1"><span>总 ¥45,500</span><span class="ok">已付 ¥800</span><span class="du">待付 ¥44,700</span></div>
-        <div class="bnote">待付：备用金 ¥35,000 + 搬家/保洁/除醛 ¥6,200</div>
+        <div class="hd"><span class="nm">其他</span><span class="pc">13.8%</span></div>
+        <div class="track"><i style="width:13.8%"></i></div>
+        <div class="l1"><span>总 ¥45,500</span><span class="ok">已付 ¥6,300</span><span class="du">待付 ¥39,200</span></div>
+        <div class="bnote">✅ 美缝 ¥3,500 · 开荒保洁 ¥2,000 已付 ｜ 待付：<b>备用金 ¥35,000</b> + 搬家 ¥3,000 + CMA 检测 ¥2,000（含在备用金外）</div>
       </div>
 
-    <h2 class="sec">📋 分项明细 <span style="font-size:12.5px;font-weight:500;color:var(--muted)">（橙色 = 大额待付）</span></h2>
+    <h2 class="sec">📋 分项明细 <span style="font-size:12.5px;font-weight:500;color:var(--muted)">（橙色 = 待付）</span></h2>
       <div class="bdbox">
         <h3>收房固定费用 <span class="sb">总 ¥136,500 · 已付 ¥24,000 · 待付 ¥112,500</span></h3>
         <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
@@ -616,84 +421,86 @@
         <div class="bnote">印花税 / 房产证办理 / 水电燃气预存：暂未列金额</div>
       </div>
       <div class="bdbox">
-        <h3>全屋定制 <span class="sb">总 ¥545,200 · 已付 ¥499,200 · 待付 ¥46,000</span></h3>
+        <h3>全屋定制 <span class="sb">总 ¥542,200 · 已付 ¥532,200 · 待付 ¥10,000</span></h3>
         <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
         <tbody>
         <tr class="fin"><td class="c">硬装补充和调整</td><td>墙体拆改等</td><td class="r">¥50,000</td><td class="r">¥50,000</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c">全屋定制柜</td><td>设计费</td><td class="r">¥25,000</td><td class="r">¥25,000</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c"></td><td>定制柜（博洛尼，≈50㎡投影）</td><td class="r">¥350,000</td><td class="r">¥350,000</td><td class="r">✅</td></tr>
+        <tr class="fin"><td class="c"></td><td>定制柜（博洛尼，80㎡投影·含护墙板）</td><td class="r">¥350,000</td><td class="r">¥350,000</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c">电梯厅</td><td>鞋柜（索菲亚）</td><td class="r">¥5,800</td><td class="r">¥5,800</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c">阳台</td><td>阳台柜 / 吊顶 / 塑木地板</td><td class="r">¥18,800</td><td class="r">¥18,800</td><td class="r">✅</td></tr>
-        <tr class="hl"><td class="c">全屋智能</td><td>开关·窗帘·AC+AP·智能灯（华为）</td><td class="r">¥50,000</td><td class="r">¥25,000</td><td class="r">¥25,000</td></tr>
-        <tr><td class="c">其他</td><td>不锈钢柜子（谈定 ¥7,000）</td><td class="r">¥7,000</td><td class="r">¥6,000</td><td class="r">¥1,000</td></tr>
+        <tr class="fin"><td class="c">全屋智能</td><td>开关·窗帘·AC+AP·智能灯（华为）</td><td class="r">¥50,000</td><td class="r">¥50,000</td><td class="r">✅</td></tr>
+        <tr class="fin"><td class="c">其他</td><td>不锈钢柜子（谈定 ¥7,000，已付清）</td><td class="r">¥7,000</td><td class="r">¥7,000</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c"></td><td>厨房不锈钢门套</td><td class="r">¥1,300</td><td class="r">¥1,300</td><td class="r">✅</td></tr>
-        <tr class="hl"><td class="c"></td><td>厨房珐琅板（谈定）</td><td class="r">¥7,000</td><td class="r">—</td><td class="r">¥7,000</td></tr>
-        <tr class="hl"><td class="c"></td><td>不锈钢洞洞板</td><td class="r">¥10,000</td><td class="r">—</td><td class="r">¥10,000</td></tr>
+        <tr class="fin"><td class="c"></td><td>厨房珐琅板（谈定去尾）</td><td class="r">¥7,000</td><td class="r">¥7,000</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c"></td><td>厨房不锈钢台面</td><td class="r">¥9,300</td><td class="r">¥9,300</td><td class="r">✅</td></tr>
         <tr class="fin"><td class="c"></td><td>岩板（岛台台面）</td><td class="r">¥8,000</td><td class="r">¥8,000</td><td class="r">✅</td></tr>
+        <tr class="hl"><td class="c"></td><td><b>不锈钢洞洞板（电梯间 · 唯一未装）</b></td><td class="r">¥10,000</td><td class="r">—</td><td class="r">¥10,000</td></tr>
         </tbody></table>
-        <div class="bnote">✅ 博洛尼 ¥350,000 已付清，无尾款筹码 ｜ 岩板 ¥8,000 已全额付清 ｜ ✅ 珐琅板谈定 ≈¥7,000（原报价 ¥11,994）</div>
+        <div class="bnote">✅ 这一大项基本清零：博洛尼 350,000 / 智能 50,000 / 珐琅板 7,000 / 不锈钢柜 7,000 全部付清 ｜ <b>只剩电梯间洞洞板 ¥10,000</b></div>
       </div>
       <div class="bdbox">
-        <h3>软装 <span class="sb">总 ¥154,500 · 已付 ¥97,000 · 待付 ¥57,500</span></h3>
+        <h3>软装 <span class="sb">总 ¥154,500 · 已付 ¥149,500 · 待付 ¥5,000</span></h3>
         <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
         <tbody>
-        <tr><td class="c">客厅家具</td><td>大沙发✅ / 单人沙发 / 餐椅 / 餐桌✅ / 茶几 / 地毯</td><td class="r">¥50,000</td><td class="r">¥42,000</td><td class="r">¥8,000</td></tr>
-        <tr class="hl"><td class="c">卧室家具</td><td>主卧床✅ / 次卧床✅ / 床垫(尾3k) / 成品斗柜</td><td class="r">¥41,000</td><td class="r">¥28,000</td><td class="r">¥13,000</td></tr>
-        <tr><td class="c">窗帘 / 墙布</td><td>客厅窗帘（尾1.5k） / 墙布✅</td><td class="r">¥25,000</td><td class="r">¥23,500</td><td class="r">¥1,500</td></tr>
-        <tr class="hl"><td class="c">儿童家具</td><td>实木成品</td><td class="r">¥15,000</td><td class="r">—</td><td class="r">¥15,000</td></tr>
-        <tr class="hl"><td class="c">书房家具</td><td>升降桌 ¥7,000 + 工学椅 OC1 Pro ¥3,700</td><td class="r">¥10,700</td><td class="r">—</td><td class="r">¥10,700</td></tr>
-        <tr class="hl"><td class="c">灯具 &amp; 饰品</td><td>其余灯具 / 饰品（<b>含餐厅吊灯 ¥2,000</b>，子项单列不重复计）</td><td class="r">¥10,000</td><td class="r">—</td><td class="r">¥10,000</td></tr>
+        <tr><td class="c">客厅家具</td><td>大沙发✅ / 茶几✅ / 边几✅ / 餐桌✅ / 餐椅（已下单¥3,000）/ 单人沙发 / 地毯</td><td class="r">¥50,000</td><td class="r">¥47,000</td><td class="r">¥3,000</td></tr>
+        <tr class="fin"><td class="c">卧室家具</td><td>主卧床✅ / 次卧床✅ / 床垫✅ / 床头柜✅ / 斗柜✅</td><td class="r">¥41,000</td><td class="r">¥41,000</td><td class="r">✅</td></tr>
+        <tr class="fin"><td class="c">窗帘 / 墙布</td><td>全屋窗帘✅（已挂装水洗）/ 墙布✅</td><td class="r">¥25,000</td><td class="r">¥25,000</td><td class="r">✅</td></tr>
+        <tr class="fin"><td class="c">儿童家具</td><td>实木成品全套✅（床+床垫+收纳柜+书架）</td><td class="r">¥15,000</td><td class="r">¥15,000</td><td class="r">✅</td></tr>
+        <tr class="fin"><td class="c">书房家具</td><td>升降桌 + 工学椅 OC1 Pro + 抽屉柜✅</td><td class="r">¥10,700</td><td class="r">¥10,700</td><td class="r">✅</td></tr>
+        <tr class="hl"><td class="c">灯具 &amp; 饰品</td><td>餐厅吊灯✅ / 全屋灯具✅ / <b>挂画·摆件·饰品（未买）</b></td><td class="r">¥10,000</td><td class="r">¥8,000</td><td class="r">¥2,000</td></tr>
         <tr class="fin"><td class="c">杂项</td><td>怪物拉篮 / 800库置物架</td><td class="r">¥3,500</td><td class="r">¥3,500</td><td class="r">✅</td></tr>
         </tbody></table>
-        <div class="bnote">✅ 800库置物架 ¥1,500 已付（货到待安装）</div>
+        <div class="bnote">软装其实已经做完 <b>96.8%</b> ｜ 只剩餐椅 ¥3,000（在途）+ 挂画饰品 ¥2,000（预算内那一档，实际待估）</div>
       </div>
       <div class="bdbox">
-        <h3>家电 <span class="sb">总 ¥114,000 · 已付 ¥60,000 · 待付 ¥54,000</span></h3>
+        <h3>家电 <span class="sb">总 ¥115,000 · 已付 ¥94,000 · 待付 ¥21,000</span></h3>
         <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
         <tbody>
-        <tr class="hl"><td class="c">大家电</td><td>冰箱✅ / 洗烘✅ / 电视（待买 ¥14,000）</td><td class="r">¥54,000</td><td class="r">¥40,000</td><td class="r">¥14,000</td></tr>
-        <tr><td class="c">厨房电器</td><td>蒸烤箱✅ / 微波炉 / 燃气灶 / 抽烟机</td><td class="r">¥23,000</td><td class="r">¥10,000</td><td class="r">¥13,000</td></tr>
-        <tr><td class="c">小家电</td><td>电饭煲 / 吸尘器 / 直饮机✅ / 扫地机器人</td><td class="r">¥19,000</td><td class="r">¥10,000</td><td class="r">¥9,000</td></tr>
-        <tr class="hl"><td class="c">兴趣（非必需）</td><td>音响 / 咖啡机 / 投影仪</td><td class="r">¥18,000</td><td class="r">—</td><td class="r">¥18,000</td></tr>
+        <tr class="fin"><td class="c">大家电</td><td>冰箱✅ / 洗烘✅ / 电视 海信85Q8S✅</td><td class="r">¥54,000</td><td class="r">¥54,000</td><td class="r">✅</td></tr>
+        <tr class="hl"><td class="c">厨房电器</td><td>蒸烤箱✅ / 烟机✅ / 灶具✅ / <b>微波炉 ¥1,000 · 电饭煲 ¥1,000（未买）</b></td><td class="r">¥23,000</td><td class="r">¥21,000</td><td class="r">¥2,000</td></tr>
+        <tr class="fin"><td class="c">小家电</td><td>直饮机✅ / 扫地机✅ / 戴森✅</td><td class="r">¥19,000</td><td class="r">¥19,000</td><td class="r">✅</td></tr>
+        <tr class="hl"><td class="c">兴趣（非必需）</td><td>B&amp;O 音响 / 投影仪</td><td class="r">¥16,000</td><td class="r">—</td><td class="r">¥16,000</td></tr>
+        <tr><td class="c">其他</td><td>洗地机 / 零散</td><td class="r">¥3,000</td><td class="r">—</td><td class="r">¥3,000</td></tr>
         </tbody></table>
-        <div class="bnote">待付大头，建议双11 一次配齐（下单约「延迟发货 + 预约安装」）</div>
+        <div class="bnote">家电主力全买齐了 ｜ 待付里 <b>¥16,000 是「兴趣件」不是必需品</b>，可以先不花</div>
       </div>
       <div class="bdbox">
-        <h3>其他 <span class="sb">总 ¥45,500 · 已付 ¥800 · 待付 ¥44,700</span></h3>
+        <h3>其他 <span class="sb">总 ¥45,500 · 已付 ¥6,300 · 待付 ¥39,200</span></h3>
         <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
         <tbody>
-        <tr class="hl"><td class="c">备用金</td><td>机动（9/28 后新增项兜底）</td><td class="r">¥35,000</td><td class="r">—</td><td class="r">¥35,000</td></tr>
-        <tr><td class="c">其他费用</td><td>搬家 ¥3,000 / 开荒保洁 ¥2,000 / 甲醛检测治理 ¥2,000</td><td class="r">¥7,000</td><td class="r">¥800</td><td class="r">¥6,200</td></tr>
-        <tr><td class="c">美缝</td><td>美缝 + 美容胶（客厅地面 + 3 个卫生间）</td><td class="r">¥3,500</td><td class="r">—</td><td class="r">¥3,500</td></tr>
+        <tr class="hl"><td class="c">备用金</td><td>机动（新增项 / 超支兜底）</td><td class="r">¥35,000</td><td class="r">—</td><td class="r">¥35,000</td></tr>
+        <tr><td class="c">其他费用</td><td>搬家 ¥3,000 / <b>开荒保洁 ¥2,000 ✅已付</b> / 甲醛检测治理 ¥2,000</td><td class="r">¥7,000</td><td class="r">¥2,800</td><td class="r">¥4,200</td></tr>
+        <tr class="fin"><td class="c">美缝</td><td>美缝 + 美容胶（3 卫 + 客厅地面）✅</td><td class="r">¥3,500</td><td class="r">¥3,500</td><td class="r">✅</td></tr>
         </tbody></table>
-        <div class="bnote">✅ 美缝 + 美容胶 <b>¥3,500</b> 已补列（未付）｜ 备用金 ¥35,000 为其余机动</div>
+        <div class="bnote">✅ 美缝 ¥3,500 已付 · 开荒保洁 ¥2,000 已付（12/6）｜ 待付：备用金 ¥35,000 + 搬家 ¥3,000 + CMA ¥2,000（含在「甲醛检测治理」）</div>
       </div>
 
-    <h2 class="sec">🔄 预算 ↔ 待办 对账</h2>
+    <h2 class="sec">🔄 预算 ↔ 待办 对账（12/08）</h2>
     <div class="tcard">
       <table class="t">
-        <tr><th style="width:200px">项</th><th>结论</th></tr>
-        <tr><td>不锈钢柜 ¥7,000</td><td>✅ 对得上（已付 ¥6,000，待付 ¥1,000）</td></tr>
-        <tr><td>不锈钢门套 ¥1,300</td><td>✅ 对得上（已付清，已验收）</td></tr>
-        <tr><td>厨房不锈钢台面 ¥9,300</td><td>✅ 对得上（已付清）</td></tr>
-        <tr><td>全屋智能尾款 ¥25,000</td><td>✅ 对得上（已验收可结）</td></tr>
-        <tr><td>不锈钢洞洞板 ¥10,000</td><td>✅ 对得上（待付，延后 11 月）</td></tr>
-        <tr><td>契税 ¥112,500</td><td>✅ 对得上（收房固定费用）</td></tr>
-        <tr><td>阳台柜/吊顶/塑木 ¥18,800</td><td>✅ 已全额付清（此前剩余 ¥1,800 已结）</td></tr>
-        <tr><td>美缝 + 美容胶</td><td>✅ 已补列 <b>¥3,500</b>（未付）</td></tr>
-        <tr><td>岩板（岛台台面）</td><td>✅ 已补列 <b>¥8,000</b>（已全额付清）</td></tr>
-        <tr><td>餐厅吊灯</td><td>✅ 属「灯具 ¥10,000」子项（单独列出，<b>不重复计</b>）</td></tr>
-        <tr class="now"><td>厨房珐琅板</td><td>✅ <b>已谈定 ≈¥7,000 出头</b>（原报价 ¥11,994）→ <b>省 ≈¥5,000</b> · 待施工</td></tr>
-        <tr><td>家电口径变化</td><td>ℹ️ 10/12 版<b>删掉「电脑 ¥30,000」</b> → 家电 145,000 → 115,000</td></tr>
-        <tr><td>总预算变化</td><td>ℹ️ 9/22 ¥988,900 → 现值 <b>¥993,400（+4,500）</b>：补录 岩板 8,000 + 美缝 3,500 · 新增 珐琅板(谈定 7,000)/洞洞板/门套 +18,300 · 不锈钢柜 −5,000 · 家电 −30,000 · 软装 +10,000 · 餐厅吊灯不重复计 · <b>10/19 调价：电视 −1,000 · 书房桌/工学椅 +700</b></td></tr>
+        <tr><th style="width:220px">项</th><th>结论</th></tr>
+        <tr><td>不锈钢柜 ¥7,000</td><td>✅ <b>已付清</b>（¥1,000 尾款已结）</td></tr>
+        <tr><td>不锈钢门套 ¥1,300</td><td>✅ 已付清（10/12 验收）</td></tr>
+        <tr><td>厨房不锈钢台面 ¥9,300</td><td>✅ 已付清（9/15 装完）</td></tr>
+        <tr><td>全屋智能 ¥50,000</td><td>✅ <b>已付清</b>（¥25,000 尾款已结）</td></tr>
+        <tr><td>厨房珐琅板 ¥7,000</td><td>✅ 已付清并安装</td></tr>
+        <tr><td>美缝 + 美容胶 ¥3,500</td><td>✅ 已付清并完成</td></tr>
+        <tr><td>窗帘 ¥15,000</td><td>✅ 已付清并挂装（挂前水洗）</td></tr>
+        <tr><td>床垫尾款 ¥3,000</td><td>✅ 已付清</td></tr>
+        <tr><td>儿童家具 ¥15,000</td><td>✅ 已付清并进场</td></tr>
+        <tr><td>书房家具 ¥10,700</td><td>✅ 已付清并进场</td></tr>
+        <tr class="now"><td>不锈钢洞洞板 ¥10,000</td><td>🔴 <b>唯一未付</b> —— 电梯间那一片还没装，本周装完付</td></tr>
+        <tr><td>契税 ¥112,500</td><td>✅ 对得上（办证前缴，不是装修款）</td></tr>
+        <tr><td>开荒保洁</td><td>✅ 已付 ¥2,000（12/6 完成）</td></tr>
+        <tr class="now"><td>总预算变化</td><td>ℹ️ <b>总额不变 ¥993,700</b>，只是 <b>¥129,200 从待付转为已付</b>：已付 681,000 → <b>≈806,000</b>，待付 312,700 → <b>≈187,700</b></td></tr>
       </table>
     </div>
 
-    <div class="bdbox" style="background:#fbfbfd"><div class="bnote">数据源：《装修预算表》<b>2026-10-12 版</b>（6 sheets：汇总/收房/全屋定制/软装/家电/杂项）。待付大头并非装修本体：<b>契税 ¥112,500 ＋ 软装 ¥57,500 ＋ 家电 ¥55,000</b>（占待付 72%）。</div></div>
+    <div class="bdbox" style="background:#fbfbfd"><div class="bnote">数据源：《装修预算表》<b>2026-10-12 版</b>（6 sheets）＋ 10/14 定版总预算 ¥993,700 ＋ 12/08 皇上口述付款进度。⚠️ <b>已付 / 待付为推算值</b>，逐笔实际账单请皇上核对；总额 ¥993,700 未变。</div></div>
   </div>
 
-  <footer>太子 整理 · v19 · 待办 V29(10/12) + 采购清单(V29+预算10/12+甲醛标签+二级分类) + 预算总览(10/12 补录) · 状态自动同步到仓库</footer>
+  <footer>太子 整理 · <b>v39 · 2026-12-08 全量重构</b> · 待办 V39 + 采购清单(17 待买 / 25 已归档) + 预算总览(12/08 重算 ≈已付¥806,000) · 状态自动同步到仓库</footer>
 </div>
 
 <div class="mask" id="cfgMask">
@@ -738,82 +545,80 @@
 const GRP=['客厅','餐厅','主卧','次卧（老人房）','儿童房','书房','厨房','卫生间','阳台','玄关 / 电梯厅','全屋 / 通用','兴趣 / 未定'];
 const TGRP=['家具','家电','灯具','软装 · 布艺','软装 · 饰品','主材 / 安装','生活用品','施工收尾','兴趣','待分类'];
 const BATCHES = [
-  {id:'b0', idx:'0', title:'第0批 · 10 月批次（原第 0+1 批合并）', time:'现在 – 10月',
-   note:'<b>甲醛源先下单</b>（越早进场越早散味，纳入通风）；其余项以现场量尺 / 待确认为前提。'},
-  {id:'b2', idx:'1', title:'第1批 · 🛒 双11 正式采购清单（19 项 · 10/20 起）', time:'10/20 预售 → 11/11',
-   note:'<b>皇上 10/19 定版</b>：儿童房 3 · 书房 5 · 主卧 4 · 老人房 3 · 餐客厅 4 = <b>19 项</b>。⚠️ 家具类<b>不延迟发货</b>（11/10 前到、先散味）；带安装的选「<b>预约安装</b>」留到 11 月底后。'},
-  {id:'b6', idx:'4', title:'第5批 · 📦 双11 之外 · 待定（家电 / 软装 / 玄关）', time:'未定 · 皇上未列入双11',
-   note:'<b>不在 10/19 版双11 正式清单内</b>，暂存不丢：电视 · 灶具 · 扫地机 · 吸尘器 · 洗地机 · 落地灯 / 其余灯具 · 挂画饰品 · 全身镜 · 飘窗桌垫 · 微波炉 · 电饭煲 · 窗帘 · 电子画屏 · 玄关展示小柜。<b>要买时说一声，我移回第1批</b>。'},
-  {id:'b3', idx:'2', title:'第2批 · 11月底–12月初（收尾）', time:'打孔安装全部结束后',
-   note:'<b>补漆</b>：所有打孔安装结束后统一补。（两处小补漆已交博洛尼，不在此列）'},
-  {id:'b4', idx:'3', title:'第3批 · 12月–1月（入住前）', time:'CMA 后 → 入住前',
-   note:'生活用品进场。<b>标「预算外」的由备用金 ¥35,000 兜底</b>。'},
-  {id:'b5', idx:'5', title:'第4批 · 兴趣 / 未定', time:'入住后',
-   note:'非必需不急。⚠️ <b>电脑 ¥30,000 已在 10/12 预算中删除</b>，如要买属超预算。'}
+  {id:'b0', idx:'1', title:'🔴 本周必办（12/08 – 12/14）', time:'本周',
+   note:'只剩这几件：<b>CMA 约档（最急）· 补漆 12/9–10 · 卫浴五金 · 电梯间洞洞板 · 餐椅等货</b>。'},
+  {id:'b3', idx:'2', title:'🟠 软装收尾（12 月中 – 12 月底）', time:'12月中–12月底',
+   note:'<b>地毯 / 挂画饰品 / 落地灯</b>。等补漆结束、CMA 前放味时再进，避免二次落灰。'},
+  {id:'b4', idx:'3', title:'🟡 入住前（1 月 · CMA 后）', time:'1月 · CMA后',
+   note:'生活用品 + <b>终保洁</b> + <b>CMA 正式检测</b>。终保洁必须压在入住前 1–3 天。'},
+  {id:'b5', idx:'4', title:'💭 兴趣 / 未定（入住后）', time:'入住后',
+   note:'非必需，不急。⚠️ <b>电脑 ¥30,000 已在预算中删除</b>，要买属超预算。'},
+  {id:'b9', idx:'✅', title:'✅ 已完成归档（10/20 – 12/08 已采购）', time:'已完成',
+   note:'这段时间皇上已全部买齐并安装：<b>不锈钢件 / 珐琅板 / 博洛尼返修 / 美缝 / 开荒保洁 / 全屋家具 / 全屋家电 / 灯具 / 窗帘</b>。保留在此备查，可勾选。'}
 ];
 const ITEMS = [
-  {id:'p61', b:'b2', g:'客厅', t:'家具', fh:'n', n:'沙发边几', nt:'沙发侧边 · 预算表未列（新增）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p05', b:'b2', g:'餐厅', t:'家具', fh:'m', n:'餐椅 ×4', nt:'与餐桌同批 · 量岛台 ↔ 餐边柜净空 · 4 把口径', p:3000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p18', b:'done', g:'客厅', t:'家电', fh:'n', n:'电视 海信 85Q8S', nt:'壁挂等墙面收口后再做 · ¥14,000 · 原清单有、本次未提', p:14000, tg:'t-1111', tt:'双11'},
-  {id:'p19', b:'done', g:'客厅', t:'家电', fh:'n', n:'灶具（方太）', nt:'烟机已购 X20 · 只剩灶具 · ¥4,000', p:4000, tg:'t-1111', tt:'双11'},
-  {id:'p20', b:'done', g:'客厅', t:'家电', fh:'n', n:'扫地机器人（大疆）', nt:'等家具定型再选型号 · ¥5,000', p:5000, tg:'t-1111', tt:'双11'},
-  {id:'p21', b:'done', g:'客厅', t:'家电', fh:'n', n:'戴森吸尘器', nt:'清洁类 · ¥3,000', p:3000, tg:'t-1111', tt:'双11'},
-  {id:'p62', b:'b2', g:'客厅', t:'家电', fh:'n', n:'洗地机', nt:'✅ 与扫地机都要 · 预算表未列（新增）', p:3000, tg:'t-1111', tt:'双11'},
-  {id:'p49', b:'done', g:'餐厅', t:'灯具', fh:'n', n:'餐厅吊灯', nt:'✅ 款式 / 长度已确认 · ¥2,000（软装新增）· 10/20 下单', p:2000, tg:'t-1111', tt:'10/20 下单'},
-  {id:'p63', b:'b6', g:'客厅', t:'灯具', fh:'n', n:'落地灯（客厅 · 1 个）', nt:'客厅只留 1 个 · 含在灯具饰品 ¥10,000 内', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p26', b:'done', g:'客厅', t:'灯具', fh:'n', n:'餐厅 / 落地灯具（其余）', nt:'主灯已在智能包内 · ¥10,000（含饰品）', p:10000, tg:'t-1111', tt:'双11'},
-  {id:'p30', b:'b2', g:'餐厅', t:'软装 · 布艺', fh:'m', n:'地毯 4m × 2m', nt:'客厅 · 背胶/纤维 · 按沙发 + 茶几落位定尺寸 · 预算表未列', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p31', b:'b6', g:'客厅', t:'软装 · 饰品', fh:'l', n:'挂画 / 摆件 / 饰品', nt:'等家具落位 · 含在灯具饰品 ¥10,000 内 · 原清单有、本次未提', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p36', b:'b4', g:'客厅', t:'软装 · 饰品', n:'绿植（含盆器）', nt:'入住前 · 预算外', p:null, tg:'t-end', tt:'12月–1月'},
-  {id:'p06', b:'done', g:'主卧', t:'家具', fh:'h', n:'床头柜（主卧）', nt:'按床边余量定尺寸 · 预算表未列', p:1000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p07', b:'done', g:'主卧', t:'家具', fh:'h', n:'床尾杂物柜', nt:'原「成品斗柜」· ¥10,000（预算内）', p:10000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p64', b:'b2', g:'主卧', t:'家具', fh:'h', n:'首饰 + 内衣边柜', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'双11'},
-  {id:'p65', b:'b6', g:'主卧', t:'家具', fh:'l', n:'挂墙全身镜', nt:'预算表未列（新增）· 免钉上墙 / 防倒', p:null, tg:'t-1111', tt:'双11'},
-  {id:'p66', b:'b2', g:'主卧', t:'软装 · 布艺', fh:'m', n:'地毯（主卧）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p33', b:'b4', g:'主卧', t:'软装 · 布艺', fh:'l', n:'床品被褥 + 四件套', nt:'主卧 + 老人房 + 儿童 · 入住前先水洗 · 四件套按主卧床尺寸配 · 预算外', p:null, tg:'t-end', tt:'12月–1月'},
-  {id:'p72', b:'b6', g:'次卧（老人房）', t:'家具', fh:'n', n:'飘窗桌', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p73', b:'b6', g:'次卧（老人房）', t:'软装 · 布艺', fh:'l', n:'飘窗垫', nt:'预算表未列（新增）· 现场量飘窗尺寸', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p74', b:'done', g:'次卧（老人房）', t:'家具', fh:'h', n:'床头柜（老人房）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'10月·尽早'},
-  {id:'p75', b:'b2', g:'次卧（老人房）', t:'家具', fh:'h', n:'床尾杂物柜（老人房）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p76', b:'done', g:'次卧（老人房）', t:'灯具', fh:'n', n:'吸顶灯（老人房）', nt:'预算表未列（新增）· 老人房亮度要够', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p04', b:'done', g:'儿童房', t:'家具', fh:'l', n:'儿童床 + 玩具收纳柜 + 书架', nt:'✅ 方案已确认 · 实木为主（背板/抽屉底要查）· ¥15,000 内（含床垫）· 本周量尺后下单', p:15000, tg:'t-must', tt:'本周'},
-  {id:'p50', b:'done', g:'儿童房', t:'主材 / 安装', fh:'n', n:'儿童房珐琅板', nt:'⚠️ 等 10/20 现场量尺后再下单（厨房那块尺寸不能套用）· 预算表未列', p:2000, tg:'t-measure', tt:'10/20 量尺'},
-  {id:'p51', b:'done', g:'儿童房', t:'主材 / 安装', fh:'n', n:'儿童房洞洞板 + 毛毡板', nt:'方案已定 · 本周采购 · 预算表未列', p:1000, tg:'t-must', tt:'本周'},
-  {id:'p16', b:'b2', g:'书房', t:'家具', fh:'h', n:'书桌（电动升降）', nt:'¥7,000 · 配合工学椅高度定桌面', p:7000, tg:'t-must', tt:'本周'},
-  {id:'p60', b:'b2', g:'书房', t:'家具', fh:'n', n:'工学椅 清闲 OC1 Pro', nt:'✅ 已定款（线下购买更便宜）· ¥3,700 · 待合适时机下单送货', p:3700, tg:'t-add', tt:'已定款'},
-  {id:'p48', b:'b5', g:'书房', t:'家具', fh:'h', n:'单人沙发床', nt:'慢挑 · 预算表未列', p:null, tg:'t-gray', tt:'未定'},
-  {id:'p69', b:'b2', g:'书房', t:'家具', fh:'h', n:'可移动抽屉柜', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p68', b:'b2', g:'书房', t:'主材 / 安装', fh:'n', n:'书房洞洞板（不锈钢）', nt:'预算表未列（新增）· 与儿童房同批买更省', p:2000, tg:'t-must', tt:'本周'},
-  {id:'p70', b:'done', g:'书房', t:'灯具', fh:'n', n:'吸顶灯（书房）', nt:'预算表未列（新增）· 显色指数 Ra≥90', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p47', b:'b5', g:'书房', t:'兴趣', fh:'n', n:'电脑（配置B）', nt:'⚠️ 10/12 预算表已删除此项 → 属超预算', p:30000, tg:'t-gray', tt:'已删·未定'},
-  {id:'p08', b:'done', g:'厨房', t:'主材 / 安装', fh:'n', n:'厨房墙面珐琅板', nt:'✅ 谈定 ≈¥7,000 出头（原报价 11,994）· 10/20 上门安装', p:7000, tg:'t-add', tt:'10/20 安装'},
-  {id:'p22', b:'b6', g:'厨房', t:'家电', fh:'n', n:'微波炉', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p23', b:'b6', g:'厨房', t:'家电', fh:'n', n:'电饭煲', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p45', b:'b5', g:'厨房', t:'家电', fh:'n', n:'咖啡机', nt:'兴趣 · 预算内 ¥2,000', p:2000, tg:'t-gray', tt:'未定'},
-  {id:'p34', b:'b4', g:'厨房', t:'生活用品', fh:'n', n:'厨具餐具', nt:'新家配新 · 预算外', p:3500, tg:'t-end', tt:'12月–1月'},
-  {id:'p09', b:'b0', g:'卫生间', t:'家具', fh:'n', n:'浴室台盆', nt:'主卫 · 镜柜「先不换」· 预算表未列', p:null, tg:'t-measure', tt:'11月·待确认'},
-  {id:'p10', b:'b0', g:'卫生间', t:'主材 / 安装', fh:'n', n:'卫浴五金（毛巾架 / 置物架 / 挂钩）', nt:'预算表未列（预算外）', p:null, tg:'t-measure', tt:'11月·待确认'},
-  {id:'p42', b:'b4', g:'阳台', t:'家具', fh:'m', n:'阳台躺椅 + 茶几', nt:'休闲区 · 预算表未列', p:null, tg:'t-end', tt:'11–12月'},
-  {id:'p13', b:'b0', g:'玄关 / 电梯厅', t:'主材 / 安装', fh:'n', n:'不锈钢洞洞板', nt:'电梯厅 / 厨房 · ¥10,000（预算内）· 延后', p:10000, tg:'t-measure', tt:'11月'},
-  {id:'p41', b:'b4', g:'玄关 / 电梯厅', t:'软装 · 布艺', fh:'l', n:'门垫 / 地垫', nt:'背胶 · 玄关 + 厨卫 · 预算外', p:500, tg:'t-end', tt:'11月'},
-  {id:'p27', b:'done', g:'全屋 / 通用', t:'软装 · 布艺', fh:'l', n:'窗帘（挂前先水洗）', nt:'客厅 + 卧室 · 水洗可去大部分助剂 · 预算窗帘/墙布共 ¥25,000 · 原清单有、本次未提', p:15000, tg:'t-1111', tt:'11月'},
-  {id:'p14', b:'done', g:'全屋 / 通用', t:'施工收尾', fh:'m', n:'全屋美缝 + 美容胶', nt:'3 个卫生间 + 客厅地面 · 一次做完 · 颜色已定 · ¥3,500', p:3500, tg:'t-1111', tt:'11月·中下旬'},
-  {id:'p32', b:'b3', g:'全屋 / 通用', t:'施工收尾', fh:'m', n:'补漆（全屋统一补）', nt:'打孔安装全部结束后 · 预算表未列', p:null, tg:'t-end', tt:'11月底'},
-  {id:'p40', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'甲醛检测仪（自测）', nt:'辅助 CMA，前后都能看 · 预算外', p:550, tg:'t-end', tt:'CMA前'},
-  {id:'p35', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'垃圾桶 + 收纳小件', nt:'盒/篮/挂钩 · 预算外', p:1500, tg:'t-end', tt:'12月–1月'},
-  {id:'p44', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'B&O 音响', nt:'兴趣 · 预算内 ¥10,000', p:10000, tg:'t-gray', tt:'未定'},
-  {id:'p46', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'投影仪', nt:'兴趣 · 预算内 ¥6,000', p:6000, tg:'t-gray', tt:'未定'},
-  {id:'p77', b:'b2', g:'餐厅', t:'家具', fh:'h', n:'餐边收纳柜', nt:'补充项 · 餐桌侧收纳 · 与餐边柜（博洛尼已做）分工：这个放小家电/杯具 · 预算表未列', p:5000, tg:'t-1111', tt:'双11'},
-  {id:'p78', b:'b2', g:'玄关 / 电梯厅', t:'家电', fh:'n', n:'电子画屏', nt:'玄关 · 补光/装饰两用 · 预算表未列（新增）', p:4500, tg:'t-1111', tt:'双11'},
-  {id:'p79', b:'b6', g:'玄关 / 电梯厅', t:'家具', fh:'h', n:'玄关展示小柜', nt:'展示 + 钥匙口罩落物 · 预算表未列（新增）', p:null, tg:'t-1111', tt:'双11'}
+  /* ===== 本周必办 ===== */
+  {id:'p13', b:'b0', g:'玄关 / 电梯厅', t:'主材 / 安装', fh:'n', n:'电梯间不锈钢洞洞板', nt:'🔴 全屋唯一未装的洞洞板（书房/儿童房已完成）· ¥10,000（预算内）', p:10000, tg:'t-must', tt:'本周'},
+  {id:'p10', b:'b0', g:'卫生间', t:'主材 / 安装', fh:'n', n:'卫浴毛巾架 + 置物架', nt:'台盆 / 镜柜都不换，只做毛巾架 + 置物架 · 挑选中', p:1000, tg:'t-must', tt:'本周'},
+  {id:'p32', b:'b0', g:'全屋 / 通用', t:'施工收尾', fh:'m', n:'全屋补漆', nt:'✅ 已约 12/9–10（周三周四）施工 · 博洛尼两处 + 统一补漆一次做完', p:null, tg:'t-must', tt:'12/9–10'},
+  {id:'p05', b:'b0', g:'餐厅', t:'家具', fh:'m', n:'餐椅 ×4', nt:'✅ 已下单，等到货 · ¥3,000', p:3000, tg:'t-must', tt:'等货'},
+  {id:'p90', b:'b0', g:'全屋 / 通用', t:'施工收尾', fh:'n', n:'📞 预约 CMA 检测机构', nt:'🔴 还没约！12月底预检只剩 3 周，年底排期满 → 预检 + 1月中正式一起约', p:2000, tg:'t-must', tt:'最急'},
+
+  /* ===== 软装收尾 ===== */
+  {id:'p30', b:'b3', g:'客厅', t:'软装 · 布艺', fh:'m', n:'地毯（客厅 4m × 2m）', nt:'按沙发 + 茶几落位定尺寸 · 预算表未列（待估）', p:null, tg:'t-1111', tt:'12月中'},
+  {id:'p66', b:'b3', g:'主卧', t:'软装 · 布艺', fh:'m', n:'地毯（主卧）', nt:'预算表未列（待估）· 与客厅同批买更省', p:null, tg:'t-1111', tt:'12月中'},
+  {id:'p31', b:'b3', g:'客厅', t:'软装 · 饰品', fh:'l', n:'挂画 / 摆件 / 饰品', nt:'等家具全部落位后再定 · 含在灯具饰品 ¥10,000 内（待估）', p:null, tg:'t-1111', tt:'12月中'},
+  {id:'p63', b:'b3', g:'客厅', t:'灯具', fh:'n', n:'客厅氛围落地灯', nt:'⚠️ 买不买待皇上定 · 建议 ¥1,500–3,000 档位', p:null, tg:'t-gray', tt:'待定'},
+
+  /* ===== 入住前 ===== */
+  {id:'p22', b:'b4', g:'厨房', t:'家电', fh:'n', n:'微波炉', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-end', tt:'12月'},
+  {id:'p23', b:'b4', g:'厨房', t:'家电', fh:'n', n:'电饭煲', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-end', tt:'12月'},
+  {id:'p33', b:'b4', g:'主卧', t:'软装 · 布艺', fh:'l', n:'床品被褥 + 四件套', nt:'主卧 + 老人房 + 儿童 · 入住前先水洗 · 按主卧床尺寸配', p:3000, tg:'t-end', tt:'入住前'},
+  {id:'p34', b:'b4', g:'厨房', t:'生活用品', fh:'n', n:'厨具餐具', nt:'新家配新 · ¥3,500', p:3500, tg:'t-end', tt:'入住前'},
+  {id:'p35', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'垃圾桶 + 收纳小件', nt:'盒 / 篮 / 挂钩 · ¥1,500', p:1500, tg:'t-end', tt:'入住前'},
+  {id:'p36', b:'b4', g:'客厅', t:'软装 · 饰品', fh:'n', n:'绿植（含盆器）', nt:'入住前 1 周进 · ¥1,000', p:1000, tg:'t-end', tt:'入住前'},
+  {id:'p91', b:'b4', g:'全屋 / 通用', t:'施工收尾', fh:'n', n:'CMA 正式检测（1 月中）', nt:'入住前必做 · 制热 12h 闭窗 · 有小孩建议甲醛 ≤0.06', p:2000, tg:'t-end', tt:'1月中'},
+  {id:'p92', b:'b4', g:'全屋 / 通用', t:'施工收尾', fh:'n', n:'入住前终保洁', nt:'专业队 · 入住前 1–3 天（CMA 后做，避免再落灰）· ¥2,000–2,500', p:2500, tg:'t-end', tt:'1月底'},
+  {id:'p93', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'搬家', nt:'入住日 · ¥3,000', p:3000, tg:'t-end', tt:'1月底'},
+
+  /* ===== 兴趣 ===== */
+  {id:'p44', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'B&O 音响', nt:'兴趣 · 预算内 ¥10,000 · 非必需', p:10000, tg:'t-gray', tt:'未定'},
+  {id:'p46', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'投影仪', nt:'兴趣 · 预算内 ¥6,000 · 非必需', p:6000, tg:'t-gray', tt:'未定'},
+
+  /* ===== ✅ 已完成归档 ===== */
+  {id:'p18', b:'b9', g:'客厅', t:'家电', n:'电视 海信 85Q8S', nt:'✅ 已购并安装 · ¥14,000', p:14000, tg:'t-gray', tt:'已完成'},
+  {id:'p20', b:'b9', g:'客厅', t:'家电', n:'扫地机器人（大疆）', nt:'✅ 已购并安装 · ¥5,000', p:5000, tg:'t-gray', tt:'已完成'},
+  {id:'p21', b:'b9', g:'客厅', t:'家电', n:'戴森吸尘器', nt:'✅ 已购 · ¥3,000', p:3000, tg:'t-gray', tt:'已完成'},
+  {id:'p49', b:'b9', g:'餐厅', t:'灯具', n:'餐厅吊灯', nt:'✅ 已安装 · ¥2,000', p:2000, tg:'t-gray', tt:'已完成'},
+  {id:'p26', b:'b9', g:'客厅', t:'灯具', n:'其余全屋灯具', nt:'✅ 大部分已安装 · 含在灯具饰品 ¥10,000 内', p:6000, tg:'t-gray', tt:'已完成'},
+  {id:'p06', b:'b9', g:'主卧', t:'家具', n:'床头柜（主卧）', nt:'✅ 已到货 · ¥1,000', p:1000, tg:'t-gray', tt:'已完成'},
+  {id:'p07', b:'b9', g:'主卧', t:'家具', n:'主卧斗柜（床尾杂物柜）', nt:'✅ 已到货 · ¥10,000', p:10000, tg:'t-gray', tt:'已完成'},
+  {id:'p74', b:'b9', g:'次卧（老人房）', t:'家具', n:'床头柜（老人房）', nt:'✅ 已到货', p:null, tg:'t-gray', tt:'已完成'},
+  {id:'p76', b:'b9', g:'次卧（老人房）', t:'灯具', n:'吸顶灯（老人房）', nt:'✅ 已安装', p:null, tg:'t-gray', tt:'已完成'},
+  {id:'p04', b:'b9', g:'儿童房', t:'家具', n:'儿童床 + 玩具收纳柜 + 书架', nt:'✅ 实木成品已进场（含床垫）· ¥15,000', p:15000, tg:'t-gray', tt:'已完成'},
+  {id:'p50', b:'b9', g:'儿童房', t:'主材 / 安装', n:'儿童房珐琅板', nt:'✅ 已安装 · ¥2,000', p:2000, tg:'t-gray', tt:'已完成'},
+  {id:'p51', b:'b9', g:'儿童房', t:'主材 / 安装', n:'儿童房洞洞板 + 毛毡板', nt:'✅ 已安装 · ¥1,000', p:1000, tg:'t-gray', tt:'已完成'},
+  {id:'p68', b:'b9', g:'书房', t:'主材 / 安装', n:'书房洞洞板（不锈钢）', nt:'✅ 已安装 · ¥2,000', p:2000, tg:'t-gray', tt:'已完成'},
+  {id:'p70', b:'b9', g:'书房', t:'灯具', n:'吸顶灯（书房）', nt:'✅ 已安装', p:null, tg:'t-gray', tt:'已完成'},
+  {id:'p80', b:'b9', g:'书房', t:'家具', n:'升降桌 + 工学椅 + 抽屉柜', nt:'✅ 已进场（清闲 OC1 Pro）· ¥10,700', p:10700, tg:'t-gray', tt:'已完成'},
+  {id:'p08', b:'b9', g:'厨房', t:'主材 / 安装', n:'厨房墙面珐琅板', nt:'✅ 已安装（谈定 ≈¥7,000，原报价 ¥11,994）', p:7000, tg:'t-gray', tt:'已完成'},
+  {id:'p81', b:'b9', g:'厨房', t:'家电', n:'霍尼韦尔烟机 + 方太灶具', nt:'✅ 已购并安装 · 烟机 ¥8,000 + 灶具 ¥4,000', p:12000, tg:'t-gray', tt:'已完成'},
+  {id:'p27', b:'b9', g:'全屋 / 通用', t:'软装 · 布艺', n:'窗帘（全屋）', nt:'✅ 已挂装（挂前已水洗）· ¥15,000', p:15000, tg:'t-gray', tt:'已完成'},
+  {id:'p14', b:'b9', g:'全屋 / 通用', t:'施工收尾', n:'全屋美缝 + 美容胶', nt:'✅ 已完成（3 卫 + 客厅地面）· ¥3,500', p:3500, tg:'t-gray', tt:'已完成'},
+  {id:'p82', b:'b9', g:'全屋 / 通用', t:'施工收尾', n:'开荒保洁', nt:'✅ 12/6 周六完成', p:2000, tg:'t-gray', tt:'已完成'},
+  {id:'p83', b:'b9', g:'全屋 / 通用', t:'施工收尾', n:'博洛尼 11 月返修 + 收尾', nt:'✅ 11/9 完成（3 到件 + 3 现场微调 + 2 美容修复）', p:null, tg:'t-gray', tt:'已完成'},
+  {id:'p84', b:'b9', g:'全屋 / 通用', t:'施工收尾', n:'不锈钢门套 / 不锈钢柜 / 不锈钢台面', nt:'✅ 全部安装并验收 · 柜 ¥7,000（省 ¥3,000）· 门套 ¥1,300 · 台面 ¥9,300', p:17600, tg:'t-gray', tt:'已完成'},
+  {id:'p85', b:'b9', g:'全屋 / 通用', t:'主材 / 安装', n:'全屋智能（华为鸿蒙智家）', nt:'✅ 已完成并验收 · ¥50,000（含尾款 ¥25,000）', p:50000, tg:'t-gray', tt:'已完成'},
+  {id:'p86', b:'b9', g:'客厅', t:'家具', n:'茶几 + 沙发边几', nt:'✅ 已进场', p:2000, tg:'t-gray', tt:'已完成'},
+  {id:'p87', b:'b9', g:'全屋 / 通用', t:'生活用品', n:'除醛耗材更换', nt:'✅ 已更换（炭包 / 活性锰）', p:null, tg:'t-gray', tt:'已完成'}
 ];
 
 /* ============ 2. 配置 / 状态 ============ */
-const CFG_KEY='cq_cfg_v1', ST_KEY='zx_state_v1';
+const CFG_KEY='cq_cfg_v1', ST_KEY='zx_state_v2';
 const DEF_CFG={mode:'worker',owner:'Ricardopan',repo:'report2604',branch:'main',path:'zhuangxiu/state.json',worker:'',key:'',token:''};
 const DEF_ST={v:1,updatedAt:null,checked:{},deleted:[],added:[],edited:{}};
 let cfg=Object.assign({},DEF_CFG), st=JSON.parse(JSON.stringify(DEF_ST));
-let remoteRev=null, editingId=null, addingBatch=null, showDeleted=false, viewMode='room';
+let remoteRev=null, editingId=null, addingBatch=null, showDeleted=false, viewMode='batch';
 let saveTimer=null, dirty=false;
 const LS=('localStorage' in window);
 try{ if(LS){ const c=localStorage.getItem(CFG_KEY);
@@ -960,7 +765,9 @@ function schedulePush(ms){
 }
 
 /* ============ 5. 渲染 ============ */
+const DEFAULT_DONE=ITEMS.filter(i=>i.b==='b9').map(i=>i.id);
 function effList(){
+  DEFAULT_DONE.forEach(id=>{ if(st.checked[id]===undefined) st.checked[id]=true; });
   const out=[];
   ITEMS.forEach(it=>{ const e=st.edited[it.id]||{};
     out.push({id:it.id,b:(e.b||it.b),n:(e.n!==undefined?e.n:it.n),nt:(e.nt!==undefined?e.nt:it.nt),
@@ -972,7 +779,7 @@ function money(v){ return (v===null||v===undefined||v==='')?'待估':'¥'+Number
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function setView(v){
-  viewMode='room'; renderAll();
+  viewMode=(v==='room'?'room':'batch'); renderAll();
 }
 function renderByRoom(list,app){
   const live=list.filter(i=>!st.deleted.includes(i.id));
@@ -1128,6 +935,9 @@ document.addEventListener('click',ev=>{
   const a=ev.target.closest('[data-add]'); if(a){ addingBatch=a.dataset.add; editingId=null; renderAll();
     const f=document.querySelector('.form input'); if(f) f.focus(); }
 });
+const _vbR=document.getElementById('vbRoom'), _vbB=document.getElementById('vbBatch');
+if(_vbR) _vbR.onclick=()=>{ _vbR.classList.add('on'); _vbB.classList.remove('on'); setView('room'); };
+if(_vbB) _vbB.onclick=()=>{ _vbB.classList.add('on'); _vbR.classList.remove('on'); setView('batch'); };
 document.getElementById('btnPrint').onclick=()=>window.print();
 document.getElementById('btnSync').onclick=()=>{ if(!connected()){ openCfg(); toast('先连接云端'); return; } pull().then(()=>toast('已同步')); };
 document.getElementById('btnReset').onclick=()=>{
