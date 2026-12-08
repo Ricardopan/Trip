@@ -1,1237 +1,249 @@
 <!DOCTYPE html>
-<!-- 装修总览 · 待办(V29)+采购+预算 · 线上版 v36
-     源文件（本地真源）：workspace 装修总览_待办+采购_20260929.html
-     线上部署路径：github.com/Ricardopan/Trip → zhuangxiu/index.html
-     线上链接：https://ricardopan.github.io/Trip/zhuangxiu/
-     状态存储：同仓库(Trip) zhuangxiu/state.json（通过 GitHub Contents API 读写）
-     ⚠️ 此文件不含任何密钥；token 只存在使用者浏览器本地。
--->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>装修总览 · 待办 + 采购 · 安樾杭璟府</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>装修总览 · 安樾杭璟府 · 待办+采购+预算 · 线上版 v37</title>
 <style>
-  :root{--bg:#f5f6f8;--card:#fff;--line:#e6e8ec;--ink:#1f2430;--muted:#6b7280;
-    --red:#e5484d;--amber:#f5a524;--green:#2ea043;--blue:#3b82f6;--violet:#8b5cf6;}
-  *{box-sizing:border-box}
-  body{margin:0;padding:16px;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.55}
-  .wrap{max-width:940px;margin:0 auto}
-  header{background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:12px}
-  header h1{margin:0 0 4px;font-size:20px}
-  header .sub{font-size:12.5px;opacity:.9}
-  .syncline{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
-  .pill{background:rgba(255,255,255,.18);border-radius:20px;padding:3px 11px;font-weight:600}
-  .pill.ok{background:rgba(52,211,153,.28)}
-  .pill.warn{background:rgba(245,165,36,.3)}
-  .pill.err{background:rgba(229,72,77,.35)}
-  .pill.act{cursor:pointer;text-decoration:underline}
-  .vsw{display:flex;gap:8px;margin:12px 0 4px}
-  .vsw button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid #e3e7ee;background:#fff;font-size:14.5px;font-weight:700;color:#475569;cursor:pointer}
-  .vsw button.on{background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;border-color:transparent}
-  .prog{margin-top:11px;background:rgba(255,255,255,.15);border-radius:10px;padding:11px 13px}
-  .prog .l1{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
-  .bar{height:9px;background:rgba(0,0,0,.25);border-radius:99px;margin-top:7px;overflow:hidden}
-  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#10b981);border-radius:99px;transition:width .25s}
-  .prog .l2{font-size:12px;opacity:.92;margin-top:6px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:11px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
-  .bh{display:flex;align-items:center;gap:9px;margin:0 0 3px;font-size:15px;font-weight:700}
-  .bh .idx{width:23px;height:23px;border-radius:50%;background:#1f2430;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
-  .bh .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
-  .bh .cnt.full{color:var(--green)}
-  .bmeta{font-size:12.5px;color:var(--muted);margin:0 0 7px 32px}
-  .bmeta .t{color:var(--blue);font-weight:600}
-  .item{display:flex;align-items:flex-start;gap:10px;padding:8px 9px;border-radius:9px;
-    border-bottom:1px solid #f1f3f5}
-  .item{cursor:pointer}
-  .item:last-child,.item:last-child{border-bottom:none}
-  .item:hover{background:#fafbfc}
-  .item input{display:none}
-  .box{flex:0 0 auto;width:20px;height:20px;border:2px solid #cbd5e1;border-radius:6px;margin-top:1px;
-    display:flex;align-items:center;justify-content:center;transition:.12s;background:#fff}
-  .box::after{content:"";width:10px;height:6px;border-left:2.4px solid #fff;border-bottom:2.4px solid #fff;
-    transform:rotate(-45deg) translateY(-1px);opacity:0;transition:.12s}
-  .item.done .box{background:#2ea043;border-color:#2ea043}
-  .item.done .box::after{opacity:1}
-  .main{flex:1 1 auto;min-width:0}
-  .nm{font-size:14px;font-weight:600}
-  .nt{font-size:12px;color:var(--muted);margin-top:1px}
-  .rt{flex:0 0 auto;text-align:right;white-space:nowrap}
-  .pr{font-size:13px;font-variant-numeric:tabular-nums;font-weight:600;color:#111}
-  .pr.est{color:var(--muted);font-weight:500;font-size:12px}
-  .tg{display:inline-block;margin-top:3px;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600}
-  .t-must{background:#fdeaea;color:var(--red)} .t-measure{background:#fff4e5;color:#b45309}
-  .t-1111{background:#e8f0fe;color:var(--blue)} .t-end{background:#f0ecfb;color:var(--violet)}
-  .t-gray{background:#f1f3f5;color:#6b7280} .t-add{background:#e7f7ee;color:#0f7b46}
-  .item.done .nm{text-decoration:line-through;color:#9aa1ab}
-  .item.done .pr{color:#9aa1ab} .item.done .nt{color:#b9bfc7}
-  .item.done{background:#f7fdf9}
-  .acts{display:flex;gap:2px;align-items:flex-start;flex:0 0 auto;opacity:.35;transition:.12s}
-  .item:hover .acts,.item:hover .acts{opacity:1}
-  .ic{width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:12.5px;
-    cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:#6b7280}
-  .ic:hover{border-color:#c3cad3;color:#111}
-  .ic.del:hover{border-color:#f3b6b8;color:var(--red);background:#fff5f5}
-  .mk{font-size:10.5px;padding:1px 5px;border-radius:5px;background:#eef2ff;color:#4655d6;margin-left:6px;font-weight:700}
-  .mk.gray{background:#f1f3f5;color:#6b7280}
-  .fh{font-size:10.5px;padding:1px 6px;border-radius:5px;margin-left:6px;font-weight:700;white-space:nowrap;vertical-align:1px}
-  .fh.h{background:#fdecec;color:#b3261e;border:1px solid #f3c9c6}
-  .fh.m{background:#fff4e4;color:#b46b00;border:1px solid #f4d9b0}
-  .fh.l{background:#eef7ee;color:#2e7d32;border:1px solid #cfe4d0}
-  .grp{display:flex;align-items:center;gap:8px;margin:11px 3px 3px;font-size:12px;font-weight:800;color:#3f4a5a;letter-spacing:.4px}
-  .grp:first-child{margin-top:2px}
-  .grp i{font-style:normal;background:#eef2f7;color:#46586f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
-  .grp::after{content:"";flex:1;height:1px;background:#e6e9ee}
-  .addbtn{margin:7px 0 0 9px;font-size:12.5px;color:var(--blue);background:none;border:1px dashed #cbd5e1;
-    border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:600;display:inline-block}
-  .addbtn:hover{background:#f7faff}
-  .delrow{background:#fcfcfd}
-  .delrow .nm{text-decoration:line-through;color:#9aa1ab}
-  .tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 6px}
-  button.tb{flex:1 1 140px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
-    font-size:13px;font-weight:600;cursor:pointer}
-  button.tb.primary{background:#1f2430;color:#fff;border-color:#1f2430}
-  button.tb:active{transform:translateY(1px)}
-  .hint{font-size:12px;color:var(--muted);margin:5px 0 13px}
-  .warn{background:#fff7f7;border-left:4px solid var(--red);padding:8px 11px;border-radius:6px;margin:5px 0;font-size:12.8px}
-  .say{background:#f1f8ff;border-left:4px solid var(--blue);padding:8px 11px;border-radius:6px;margin:5px 0;font-size:12.8px}
-  .money{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:12.8px}
-  .money table{width:100%;border-collapse:collapse;margin:6px 0 0}
-  .money td{padding:3px 0;border-bottom:1px solid #eef1f4}
-  .money tr:last-child td{border-bottom:none}
-  .form{background:#f7faff;border:1px solid #d8e6fb;border-radius:10px;padding:10px;margin:6px 0}
-  .form .fr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  #cfgMask select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:#fff}
-  .form input,.form select,.form textarea{flex:1 1 120px;min-width:0;padding:7px 9px;border:1px solid var(--line);
-    border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
-  .form input.wide{flex:1 1 100%}
-  .form .fb{display:flex;gap:6px}
-  .form .fb button{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;
-    font-weight:600;cursor:pointer}
-  .form .fb button.pri{background:#1f2430;color:#fff;border-color:#1f2430}
-  .mask{position:fixed;inset:0;background:rgba(20,24,32,.5);display:none;align-items:center;justify-content:center;
-    padding:16px;z-index:50}
-  .mask.on{display:flex}
-  .modal{background:#fff;border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
-  .modal h3{margin:0 0 10px;font-size:16px}
-  .modal p{margin:6px 0;font-size:12.8px;color:#4b5563}
-  .modal .row{margin:9px 0}
-  .modal label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600}
-  .modal input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13.5px}
-  .modal .mb{display:flex;gap:8px;margin-top:14px}
-  .modal .mb button{flex:1;padding:10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:600;
-    font-size:13.5px;cursor:pointer}
-  .modal .mb button.pri{background:#1f2430;color:#fff;border-color:#1f2430}
-  .modal .mb button.dg{color:var(--red);border-color:#f3b6b8}
-  code{background:#f1f3f5;padding:1px 5px;border-radius:5px;font-size:12px}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 2px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2430;color:#fff;
-    padding:9px 16px;border-radius:22px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:80}
-  .toast.on{opacity:.95}
-  @media print{.tools,.addbtn,.acts,.syncline{display:none}body{background:#fff;padding:0}.card{break-inside:avoid}}
-  @media(max-width:600px){body{padding:10px}.card{padding:11px}.nm{font-size:13.5px}header h1{font-size:17px}
-    .acts{opacity:1}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f5f5;color:#333;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:20px;text-align:center;padding:12px 0 4px}
+.version{text-align:center;color:#999;font-size:12px;margin-bottom:12px}
 
-  /* ===== 待办 ===== */
-  .tabs{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:20}
-  .tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-size:14.5px;font-weight:700;cursor:pointer}
-  .tabs button.on{background:#1f2430;color:#fff;border-color:#1f2430}
-  .view{display:none}.view.on{display:block}
-  .tcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin:11px 0}
-  h2.sec{font-size:16px;margin:18px 0 8px;padding-left:9px;border-left:4px solid var(--ink)}
-  table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
-  table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-  table.t th{background:#fafafa;font-weight:600}
-  table.t tr.now td,table.t tr.now th{background:#fff8e1}
-  .chip{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:999px;font-weight:600;white-space:nowrap}
-  .chip.done{background:#e8f5e9;color:#2e7d32}.chip.todo{background:#fff4e5;color:#ef6c00}.chip.risk{background:#fdecea;color:#c62828}
-  .alert{background:#fff7f7;border-left:4px solid var(--red);padding:9px 12px;border-radius:6px;margin:6px 0}
-  .okbar{background:#f1f8f2;border-left:4px solid var(--green);padding:9px 12px;border-radius:6px;margin:6px 0}
-  .titem{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #f1f3f5}
-  .titem:last-child{border-bottom:none}
-  .tnum{min-width:26px;height:26px;border-radius:50%;background:#f0f0f0;color:var(--muted);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
-  .tnum.hi{background:#1f2430;color:#fff}
-  .tbd{flex:1;min-width:0}
-  .ttl{font-weight:700;font-size:15px;margin-bottom:3px}
-  .tdt{color:var(--muted);font-size:13px;line-height:1.55}.tdt b{color:var(--ink)}
-  .tchips{margin-top:5px;display:flex;gap:4px;flex-wrap:wrap}
-  .tchips span{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600}
-  .tchips .rx{background:#fdecea;color:var(--red)}.tchips .bl{background:#e3f2fd;color:var(--blue)}
-  .tchips .am{background:#fff4e5;color:#ef6c00}.tchips .gr{background:#e8f5e9;color:#2e7d32}
-  @media print{.view{display:block!important}.tabs{display:none}}
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1;min-width:100px;padding:10px 8px;text-align:center;border:none;background:#e0e0e0;border-radius:8px 8px 0 0;font-size:14px;cursor:pointer;font-weight:500}
+.tab.active{background:#fff;color:#1a73e8;box-shadow:0 -2px 4px rgba(0,0,0,.08)}
 
-  .subh{font-size:14.5px;font-weight:800;color:#2b3444;margin:15px 2px 5px;display:flex;align-items:center;gap:8px}
-  .subh i{width:8px;height:8px;border-radius:2.5px;background:var(--blue);display:inline-block;flex:0 0 auto}
-  .subh.v i{background:var(--violet)} .subh.g i{background:var(--green)} .subh.a i{background:var(--amber)} .subh.r i{background:var(--red)}
-  .subh .c{font-size:11.5px;font-weight:700;color:var(--muted);background:#eef1f5;border-radius:999px;padding:1px 8px}
+/* Cards */
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:14px;color:#666;margin:12px 0 6px;border-bottom:1px solid #eee;padding-bottom:4px}
 
-  .bd tr.hl td{background:#fff4e4}
-  .bd tr.hl td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
-  .bigl tr td{padding:9px 10px !important}
-  .bigl .amt{font-weight:900;color:#b3261e;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .bigl tr.sum td{background:#fdecec}
+/* Todo */
+.todo-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:14px}
+.todo-item:last-child{border-bottom:none}
+.todo-badge{flex-shrink:0;width:18px;text-align:center}
+.todo-text{flex:1}
+.todo-note{font-size:12px;color:#888;margin-top:2px}
 
-  /* ===== 预算 ===== */
-  .bhero{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
-  .bkpi{flex:1 1 140px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
-  .bkpi .k{font-size:11.5px;color:var(--muted)}
-  .bkpi .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-  .bkpi.p .v{color:var(--green)} .bkpi.d .v{color:var(--amber)}
-  .barwrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:12px}
-  .barwrap .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600}
-  .barwrap .track{height:12px;background:#eef1f4;border-radius:99px;margin-top:7px;overflow:hidden}
-  .barwrap .track>i{display:block;height:100%;width:65.4%;background:linear-gradient(90deg,#34d399,#10b981)}
-  .bbig{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 15px;margin-bottom:10px}
-  .bbig .hd{display:flex;justify-content:space-between;align-items:baseline}
-  .bbig .hd .nm{font-weight:700;font-size:15px} .bbig .hd .pc{font-size:12.5px;font-weight:700;color:var(--green)}
-  .bbig .track{height:8px;background:#eef1f4;border-radius:99px;margin:7px 0 6px;overflow:hidden}
-  .bbig .track>i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);border-radius:99px}
-  .bbig .l1{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
-  .bbig .l1 .ok{color:var(--green);font-weight:600} .bbig .l1 .du{color:var(--amber);font-weight:700}
-  .bdbox{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 15px;margin-bottom:10px}
-  .bdbox h3{margin:0 0 8px;font-size:14.5px}
-  .bdbox h3 .sb{font-size:11.5px;color:var(--muted);font-weight:500;margin-left:4px}
-  table.bd{width:100%;border-collapse:collapse;font-size:12.8px}
-  table.bd th,table.bd td{border-bottom:1px solid #eef1f4;padding:6px 7px;text-align:left;vertical-align:top}
-  table.bd thead th{background:#fafbfc;font-weight:600;color:#4b5563;font-size:12px}
-  table.bd td.r,table.bd th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  table.bd td.c{color:var(--muted);width:105px}
-  table.bd tr.fin td{background:#f7fdf9}
-  .bnote{font-size:12px;color:var(--muted);margin-top:5px}
+/* Timeline */
+.tl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tl-item{flex:1;min-width:120px;padding:10px;border-radius:8px;text-align:center;font-size:13px}
+.tl-done{background:#e8f5e9;border:1px solid #a5d6a7}
+.tl-now{background:#fff8e1;border:1px solid #ffcc02}
+.tl-warn{background:#ffebee;border:1px solid #ef9a9a}
+.tl-pending{background:#f3e5f5;border:1px solid #ce93d8}
+.tl-date{font-weight:700;font-size:15px}
+.tl-label{color:#666;margin-top:2px}
+
+/* Purchase */
+.purchase-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f5f5f5;font-size:13px}
+.purchase-done{color:#888;text-decoration:line-through}
+.purchase-name{flex:1;min-width:120px}
+.purchase-room{color:#1a73e8;font-size:12px;min-width:50px}
+.purchase-cat{color:#888;font-size:12px;min-width:60px}
+.purchase-amt{min-width:70px;text-align:right;font-weight:500}
+.purchase-note{font-size:12px;color:#e67e22;min-width:80px}
+
+/* Budget */
+.budget-table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.budget-table th,.budget-table td{padding:8px 6px;text-align:right;border-bottom:1px solid #eee}
+.budget-table th{background:#fafafa;font-weight:600;color:#555;text-align:center}
+.budget-table td:first-child,.budget-table th:first-child{text-align:left}
+.budget-table .total-row{font-weight:700;background:#fafafa}
+.bar-wrap{background:#e0e0e0;border-radius:4px;height:8px;margin:4px 0}
+.bar-fill{background:#4caf50;height:8px;border-radius:4px}
+
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.summary-box{flex:1;min-width:130px;background:#fff;border-radius:10px;padding:14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.summary-num{font-size:24px;font-weight:700}
+.summary-label{font-size:12px;color:#888;margin-top:2px}
+
+/* Nav */
+.note{font-size:12px;color:#999;margin:8px 0;padding:8px;background:#fafafa;border-radius:6px}
+
+@media(max-width:600px){
+    .summary-box{min-width:100px;padding:10px}
+    .summary-num{font-size:20px}
+    .purchase-row{font-size:12px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+<h1>🏠 安樾杭璟府 · 装修总览</h1>
+<div class="version">线上版 v37 · 更新 2026-12-08 · 待办/采购/预算三标签</div>
 
-  <header>
-    <h1>🏠 装修总览 · 待办 + 采购</h1>
-    <div class="sub">安樾杭璟府 190㎡ ｜ 待办 <b>V35</b> ｜ 预算 <b>10/12 版</b> ｜ 红线：10/1 通风 → 12月底 CMA 预检 → 1月中 CMA 正式 → 1月底入住（春节前）</div>
-    <div class="syncline">
-      <span class="pill" id="syncPill">☁️ 未连接</span>
-      <span class="pill act" id="cfgBtn">云同步设置</span>
-      <span class="pill act" id="delToggle">显示已删除</span>
-      <span class="pill">预算 ¥993,400</span><span class="pill ok">已付 ¥681,000</span><span class="pill warn">待付 ¥312,400</span>
-    </div>
-    <div class="prog">
-      <div class="l1"><span>总进度</span><span id="pct">0%</span></div>
-      <div class="bar"><i id="bar"></i></div>
-      <div class="l2" id="pline">已买 0 / 0 项 ｜ 已花 ¥0 ｜ 已知合计 ¥0</div>
-    </div>
-  </header>
-
-  <div class="tabs">
-    <button id="tbTodo" class="on" onclick="showTab('todo')">📋 装修待办 V35</button>
-    <button id="tbBuy" onclick="showTab('buy')">🛒 采购清单</button>
-    <button id="tbBudget" onclick="showTab('budget')">💰 预算总览</button>
-  </div>
-
-  <div class="view on" id="v-todo">
-
-    <div class="tcard">
-      <div class="okbar" style="margin-top:0"><b>一句话总览：</b>硬装 + 主材已收口（墙布 / 全屋定制 / 岩板+餐桌 / 全屋智能 / 窗帘电机 / <b>踢脚线 10/12 完成</b> / <b>不锈钢门套 10/12 验收</b>）。剩下的就是 <b>博洛尼返修收口 · 不锈钢柜（10/20 发货）· 珐琅板（10/20 安装）· 儿童房 6 项采购 · 美缝（11 月中一次做完）</b>。<b>10/1 通风红线已保住</b>，大件家电 11 月底–12 月中安装，<b>1 月底入住（春节 2/6 前）</b>。</div>
-      <table class="t" style="margin-top:8px">
-        <tr><th style="width:120px">红线</th><td>10/1 通风启动 → <b>12月底 CMA 预检</b> → <b>1月中 CMA 正式</b> → <b>1月底入住（春节 2/6 前）</b></td></tr>
-        <tr class="now"><th>本阶段最急</th><td><b>10/20：珐琅板上门安装 + 不锈钢柜发货</b> · 儿童房 6 项采购（本周）· 博洛尼 10.30 批次收口 · 两处小补漆（随时补）</td></tr>
-      </table>
-    </div>
-
-    <div id="thisweek">
-    <h2 class="sec">🔥 本周待办（10/19 周一 – 10/25 周日）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:26px">1</td><td><b>10/20 双11 开启 → 按 19 项正式清单下单</b><br><span class="mut">儿童房 3 · 书房 5 · 主卧 4 · 老人房 3 · 餐客厅 4 = <b>19 项</b>（10/19 定版）；<b>家具不延迟发货、要求 11/10 前到</b>，家电/带安装的勾「预约安装」→ 见采购页顶部「双11 正式清单」</span></td><td style="width:88px"><span class="chip risk">10/20</span></td></tr>
-        <tr class="now"><td>2</td><td><b>儿童房集中量尺 → 量完立刻下单</b><br><span class="mut">儿童床 / 床垫 / 玩具收纳柜 / 书架 / 珐琅板 / 洞洞板 / 毛毡板 <b>一次量全</b>；实木为主，早进场早散味</span></td><td><span class="chip risk">本周</span></td></tr>
-        <tr class="now"><td>3</td><td><b>跟进两条线</b>：<b>客厅不锈钢柜</b>（10/20 发货 → 本周到货 → 排安装）｜<b>厨房珐琅板</b>（10/20 上门安装）</td><td><span class="chip risk">10/20</span></td></tr>
-        <tr class="now"><td>4</td><td><b>烟机 + 灶具进场安装（约周末 10/24–10/25）</b><br><span class="mut">烟机 <b>方太 X20 已购</b>；<b>灶具 ¥4,000 还没买 → 必须 10/20 单独下单、要求现货、<u>不要勾延迟发货</u></b>，否则周末装不成</span></td><td><span class="chip risk">周末</span></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>三条要盯 ——</b>
-        <br>① <b>灶具是本周唯一真卡点</b>：周末要装，10/20 必须下单且现货直发；珐琅板装完再装烟机灶具，顺序别反。
-        <br>② <b>儿童房量尺一次量全</b>，量完当天就下单——家具是甲醛源，11 月前进场才散得掉。
-        <br>③ <b>不锈钢柜到货当天验货再付尾款 ¥1,000</b>。</div>
-    </div>
-
-    <h2 class="sec">🛒 双11 第一波 · 11/19 前必须进场的大件</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><th style="width:150px">A · 必须早进（甲醛源）</th><td>
-          <b>儿童房</b>：儿童床 + 玩具收纳柜 + 书架 <b>¥15,000（含床垫）</b> · 珐琅板 · 洞洞板 + 毛毡板<br>
-          <b>书房</b>：书桌 <b>¥7,000</b> · 工学椅 <b>¥3,700</b> · 洞洞板 · 可移动抽屉柜 · 吸顶灯<br>
-          <b>主卧</b>：床头柜 · 床尾杂物柜 <b>¥10,000</b> · 首饰 + 内衣边柜 · 挂墙全身镜 · 地毯<br>
-          <b>老人房</b>：飘窗桌 · 飘窗垫 · 床头柜 · 床尾杂物柜 · 吸顶灯<br>
-          <b>餐客厅</b>：餐边收纳柜 · 沙发边几 · 餐椅 ×4 <b>¥3,000</b> · 地毯 4×2m · 落地灯 ×1 · 餐厅/落地灯具 <b>¥10,000</b><br>
-          <b>全屋</b>：窗帘 <b>¥15,000</b> · 挂画 / 摆件 / 饰品
-        </td></tr>
-        <tr><th>B · 双11 下单、晚进场</th><td>电视 <b>¥14,000</b> · 扫地机器人 <b>¥5,000</b> · 戴森吸尘器 <b>¥3,000</b> · 洗地机 · 微波炉 ¥1,000 · 电饭煲 ¥1,000 · 电子画屏 · 玄关展示小柜 · 美缝材料 ¥3,500 <span class="mut">（大件电器统一 11 月底–12 月中进场）</span></td></tr>
-        <tr class="now"><th>C · 本周就买（不等双11）</th><td><b>灶具 方太 ¥4,000</b> —— 周末跟烟机一起装，<b>要现货</b></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>金额参考：</b>A 类已知 <b>≈¥63,700</b>（另有 15 项待估）｜B 类已知 <b>≈¥27,500</b>（3 项待估）｜C 类 <b>¥4,000</b>。
-      <br><b>下单三原则：</b>① 家具/布艺<b>不延迟发货</b>，11/10 前到；② 家电/灯具<b>一律延迟发货 + 预约安装</b>，压到 11 月底后；③ 大件先确认门洞/电梯尺寸，别到楼下进不来。</div>
-    </div>
-
-    </div>
-
-    <h2 class="sec">✅ 上周已办结（10/15 – 10/18 复盘）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:26px">1</td><td>餐厅吊灯 —— 款式 + 长度<b>已确认</b>（尺寸/垂高/挂点锁定）</td><td style="width:88px"><span class="chip done">✅</span></td></tr>
-        <tr><td>2</td><td>工学椅 —— 线下试坐后定 <b>清闲 OC1 Pro</b>（线下买更便宜）</td><td><span class="chip done">✅</span></td></tr>
-        <tr><td>3</td><td>烟机 —— 定 <b>方太 X20</b> 并<b>已购</b>（→ 珐琅板开孔尺寸已可落）</td><td><span class="chip done">✅</span></td></tr>
-        <tr><td>4</td><td>儿童房 —— <b>整体方案已确认</b></td><td><span class="chip done">✅</span></td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🔜 下周前瞻（10/26 周一 – 11/1 周日）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><th style="width:120px">博洛尼</th><td><b>10.30 批次 5 项收口</b>：玄关背景板 · 书房侧贴 · 扫地机门板 · 电视墙灯带 · 衣帽间 180° 铰链</td></tr>
-        <tr><th>到货</th><td>双11 第一批家具陆续到货 → <b>拆包通风</b>（先不装完，散味优先）· 儿童房家具到货</td></tr>
-        <tr><th>双11</th><td>第二波补单 + 尾款（灯具 / 家电锁价）</td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>口径：</b>周待办一律按<b>自然周（周一–周日）</b>滚动，未办结项写入下周并标注「顺延」。</div>
-    </div>
-
-    <h2 class="sec">📅 一、10 月（剩余）</h2>
-
-    <div class="subh"><i></i>博洛尼返修 · 10.30 批次 <span class="c">5 项</span></div>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:26px">1</td><td>玄关柜子改背景板 —— 按昨日现场沟通，<b>优化灯带设计方案</b></td><td style="width:66px"><span class="chip risk">10.30</span></td></tr>
-        <tr><td>2</td><td>书房侧贴尺寸错误 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>3</td><td>餐边柜「扫地机器人」门板尺寸错误 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>4</td><td>电视墙灯带 + 接收器 · <b>重补</b></td><td><span class="chip risk">10.30</span></td></tr>
-        <tr><td>5</td><td>衣帽间门改 <b>180° 铰链</b></td><td><span class="chip risk">10.30</span></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px">这批<b>室内产尘 + 动柜体</b>。另：<b>饮水机+蒸烤箱 顶部散热确认</b>（现场量尺寸拍照留底，博世保修前提）也放本月。<br><b>✅ 两处小补漆已交给博洛尼</b>：客厅隐形门上方吊顶 + 800 库天花板 —— <b>随时可补，不必等最后</b>。</div>
-    </div>
-
-    <div class="subh g"><i></i>不锈钢件</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">不锈钢门套</td><td><b>已安装 + 验收 ✅</b> <span class="chip done">10/12</span></td></tr>
-        <tr class="now"><td>客厅不锈钢柜</td><td><b>已生产中 → 预计 10/20 完成</b> → 到货安装（10 月下旬）<span class="chip todo">待安装</span></td></tr>
-        <tr><td>不锈钢洞洞板</td><td><b>延后到 11 月</b>（暂未确认）</td></tr>
-      </table>
-    </div>
-
-    <div class="subh a"><i></i>珐琅板（厨房墙面）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">颜色 + 量尺</td><td><b>已确定 ✅</b> <span class="chip done">10/11</span></td></tr>
-        <tr class="now"><td>价格</td><td><b>谈定 ≈¥7,000 出头</b> <span class="chip done">已定 · 待施工</span>（原报价 ¥11,994 → <b>省 ≈¥5,000</b>）</td></tr>
-      </table>
-    </div>
-
-    <div class="subh v"><i></i>家具 / 软装 · 其他</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">提前到 10 月</td><td><b>餐椅 ×6 · 床头柜 · 斗柜</b>（新家具 = 甲醛源，<b>越早进场越好</b>，纳入通风）</td></tr>
-        <tr><td>家具</td><td>儿童房实木家具 · 书房家具</td></tr>
-        <tr class="now"><td>餐厅吊灯</td><td><b>选型 + 安装</b>（<b>10 月内搞定</b>）· 预算 <b>¥2,000</b>（属「灯具 ¥10,000」的子项，单独列出，<b>不重复计</b>）</td></tr><tr><td>精装自带</td><td><b>新风 + 中央空调 ✅</b> → 入住后<b>除醛主力</b>（先清洗 + 换滤网）</td></tr><tr><td>除醛耗材</td><td>活性炭 / 活性锰 —— <b>炭包每 2 周暴晒、2–3 个月换新</b>；活性锰按厂家 <b>3–6 个月</b>；出现酸味=已饱和，立即换</td></tr>
-        <tr><td>其他</td><td>轨道插座 ×2 · 智能场景调试 · <b>800 库置物架安装</b>（无甲醛、不占关键路径，挑空档）</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🗓 二、11 月</h2>
-
-    <div class="subh"><i></i>双11 采购（10/20 起下单，进场/安装时间灵活）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">大件</td><td>电视 85Q8S · 霍尼韦尔烟机 · 方太灶具</td></tr>
-        <tr><td>小家电</td><td>大疆扫地机 · 戴森 · 微波炉 / 电饭煲</td></tr>
-        <tr><td>软装</td><td>单人沙发 · 茶几 · 灯具 · 地毯 · 挂画</td></tr>
-      </table>
-      <div class="say" style="margin-top:8px">已付大件（冰箱/洗烘/蒸烤箱/直饮机）→ 统一 <b>11 月底–12 月中安装</b>（终保洁前）。</div>
-    </div>
-
-    <div class="subh a"><i></i>窗帘</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">窗帘布</td><td><b>安装</b>（挂前先水洗）→ 纳入通风期</td></tr>
-        <tr class="now"><td>主卧 · 全遮光</td><td>电动轨道布置 → <b>博洛尼补板一块</b>（方案调整中）</td></tr>
-      </table>
-    </div>
-
-    <div class="subh"><i></i>卫浴五金（暂未确认）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">要做</td><td><b>台盆 + 毛巾 / 置物架</b> <span class="chip todo">待确认</span></td></tr>
-        <tr><td>先不换</td><td>镜柜</td></tr>
-      </table>
-    </div>
-
-    <div class="subh"><i></i>不锈钢洞洞板</div>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:150px">安装</td><td>延后到 11 月 <span class="chip todo">暂未确认</span></td></tr>
-      </table>
-    </div>
-
-    <div class="subh r"><i></i>博洛尼返修 · 11 月</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">电视柜墙板 + 抽屉 · 重补</td><td><b>11.13</b>（全套最晚一项）</td></tr>
-        <tr><td>新增 · 未确认</td><td>主卧窗帘全遮光补板 · 电视柜加湿器壁炉地柜开孔安装 · 岛台厨房侧施工磨损更换 <span class="chip todo">待确认工期 / 费用</span></td></tr>
-      </table>
-    </div>
-
-    <div class="subh"><i></i>美缝（全屋 · 一次做完）</div>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:150px">范围</td><td><b>3 个卫生间 + 客厅地面</b>（不分批，一次做完）<span class="chip done">颜色已定</span></td></tr>
-        <tr class="now"><td>建议时间</td><td><b>11 月中下旬</b> —— 排在「博洛尼全部收口(11.13) + <b>卫生间五金打孔</b>」之后、<b>家具软装大面积进场之前</b>；再晚缝隙会被家具遮挡做不全</td></tr><tr><td>与打孔关系</td><td>范围仅 <b>3 卫墙地砖 + 客厅地砖</b>，影响面小 —— 只需保证 <b>卫生间墙砖打孔（毛巾架/置物架）+ 客厅地面低处打孔</b> 排在其前；高处灯/挂画/窗帘打孔垫纸清扫即可</td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>美缝铁律：</b>干燥 · 清洁 · 无尘 · 旁无施工；做完 <b>24–48h 不踩不沾水</b>。</div>
-    </div>
-
-    <h2 class="sec">🟠 三、11 月底 – 12 月初（收尾）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><th style="width:130px">统一补漆</th><td>灯具/挂画/窗帘/家电等 <b>所有打孔安装结束后</b>统一补（两处小补漆已交博洛尼，不在此列）</td></tr>
-        <tr><th>大件电器</th><td>到货安装（终保洁前）</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🟢 四、12 月 – 1 月（入住收口）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><th style="width:150px">持续通风</th><td>10/1 起满 3 个月 · <b>新风 + 中央空调辅助</b>（关窗时开新风）</td></tr>
-        <tr class="now"><th>CMA 预检</th><td><b>12 月底</b>（封闭 12h，甲醛 ≤0.08；有小孩建议 ≤0.06）→ <b>发现问题早处理</b></td></tr>
-        <tr class="now"><th>CMA 正式检测</th><td><b>1 月中</b>（入住前；制热 12h 闭窗）</td></tr>
-        <tr><th>入住前终保洁</th><td>专业队 · <b>1 月底入住前 1–3 天</b>（贴近入住，避免再落灰）</td></tr>
-        <tr><th>生活用品进场</th><td>床品被褥 · 厨具餐具 · 垃圾桶收纳 · 绿植</td></tr>
-        <tr><th>入住</th><td><b>1 月底（春节 2/6 前）</b> 🎉</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">🧹 五、保洁节点（七道）</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><td style="width:26px">①</td><td>全屋定制进场前 · 开荒 <span class="chip done">已做</span></td><td style="width:80px"><span class="chip done">9 月前</span></td></tr>
-        <tr><td>②</td><td>墙布施工前 · 除尘（2–3h） <span class="chip done">已做</span></td><td><span class="chip done">9/20</span></td></tr>
-        <tr><td>③</td><td>墙布完工次日 · 局部（地面+柜顶+柜内+撕膜） <span class="chip done">已做</span></td><td><span class="chip done">9/22–23</span></td></tr>
-        <tr><td>④</td><td>安装类（智能/不锈钢柜/家电/家具/窗帘）→ <b>不单独做</b>，留给 ⑥⑦</td><td><span class="chip risk">不做</span></td></tr>
-        <tr class="now"><td>⑤</td><td><b>美缝前清洁</b>（美缝前提：干净 · 干燥 · 无尘）</td><td><span class="chip todo">11 月</span></td></tr>
-        <tr class="now"><td>⑥</td><td><b>CMA 前除尘 + 撕膜</b>（所有包装拆净，柜门抽屉全开）</td><td><span class="chip todo">12 月底</span></td></tr>
-        <tr class="now"><td>⑦</td><td><b>入住前终保洁</b>（专业队 ¥1,500–2,500/190㎡，含柜内外/玻璃/厨卫/除胶/灯槽/窗轨）</td><td><span class="chip todo">1 月底</span></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px"><b>法则：</b>下一次保洁 = <b>等「最后一个会掉灰的动作」结束后</b>（开孔/切割/打磨/贴胶/贴墙布/撕膜/拆包装）。终保洁必须压在<b>入住前 1–3 天</b>，不能提前。</div>
-    </div>
-
-    <h2 class="sec">✅ 已完成（10/14 更新）</h2>
-    <div class="tcard">
-      <div style="font-size:13.5px;line-height:2.1">
-        <span class="chip done">墙布 ✅9/21</span> <span class="chip done">阳台吊顶+柜 ✅</span>
-        <span class="chip done">厨房不锈钢台面 ✅</span> <span class="chip done">电梯厅鞋柜 ✅</span>
-        <span class="chip done">主沙发 / 主卧床 / 客房床 ✅</span> <span class="chip done">岩板 + 餐桌 ✅10/11</span>
-        <span class="chip done">全屋智能验收 ✅10/11</span> <span class="chip done">窗帘电机 ✅10/11</span>
-        <span class="chip done">踢脚线 ✅10/12</span> <span class="chip done">不锈钢门套 ✅10/12</span>
-        <span class="chip done">博洛尼整改 10/11 批次（除 #9-3）</span> <span class="chip done">燃气开户点火 ✅</span> <span class="chip done">宽带入网 500M ✅</span> <span class="chip done">台面灶孔已开 ✅</span>
-      </div>
-    </div>
-
-    <h2 class="sec">💰 尾款 / 待付</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><th style="width:190px">项目</th><th style="width:150px">金额</th><th>状态</th></tr>
-        <tr class="now"><td>华为全屋智能</td><td>¥25,000</td><td><b>已验收 ✅ 可结</b></td></tr>
-        <tr><td>厨房不锈钢台面</td><td>¥4,300–4,480</td><td><b>已验收 ✅ 可结</b></td></tr>
-        <tr><td>阳台柜 + 吊顶</td><td>¥1,800</td><td><b>已完工 ✅ 可结</b></td></tr>
-        <tr><td>电梯厅鞋柜（索菲亚）</td><td>余款</td><td><b>已安装验收 ✅ 可结</b></td></tr>
-        <tr class="now"><td>客厅不锈钢柜</td><td><b>¥7,000（谈定）</b></td><td><b>生产中（10/20 完成）</b> → 到货验收后结 <span class="chip done">省 ¥3,000</span></td></tr>
-        <tr class="now"><td>厨房珐琅板</td><td><b>≈¥7,000 出头</b>（谈定）</td><td><b>已定 · 待施工</b> <span class="chip done">省 ≈¥5,000</span></td></tr>
-      </table>
-      <div class="say" style="margin-top:8px">🆕 <b>10/19 待补项</b>：烟机 <b>方太 X20</b> 已购（<b>实付金额待皇上告知</b>，预算栏仍是旧口径 ¥8,000）· 儿童房 <b>珐琅板 / 洞洞板+毛毡板</b> 预算表未列（等报价后补）· 工学椅清闲 OC1 Pro 实付待补（含在书房家具 ¥10,000 内）。</div>
-      <div class="say" style="margin-top:8px">预算口径（<b>10/19 更新</b>）：总 <b>¥993,400</b>｜已付 <b>¥681,000</b>｜待付 <b>¥312,400</b>。大额待付：<b>契税 ¥112,500 ＋ 软装 ¥57,500 ＋ 家电 ¥55,000</b>。已补录：<b>岩板 ¥8,000（已付）</b> · <b>美缝+美容胶 ¥3,500（未付）</b>。✅ 珐琅板谈定 <b>≈¥7,000</b>（原报价 11,994）· 餐厅吊灯 ¥2,000 属灯具子项，<b>不重复计</b>。</div>
-    </div>
-
-    <h2 class="sec">❓ 待皇上确认</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr class="now"><td style="width:220px"><b>① 珐琅板</b></td><td>✅ <b>已谈定 ≈¥7,000 出头 · 待施工</b>（原报价 ¥11,994）</td></tr>
-        <tr><td><b>② 博洛尼新增 3 项</b></td><td>主卧窗帘补板 · 加湿器壁炉地柜开孔 · 岛台厨房侧磨损更换 → <b>暂缓</b>（皇上：还早）</td></tr>
-        <tr><td>③ 不锈钢洞洞板</td><td>11 月安排，暂未确认下单</td></tr>
-        <tr><td>④ 卫浴：台盆 + 毛巾置物架</td><td>暂未确认；镜柜先不换</td></tr>
-        <tr class="now"><td>⑤ 主卧（金可儿）+ 次卧床垫</td><td>是否到位？（甲醛源，越早越好）</td></tr>
-        <tr><td>⑥ 护墙板 ¥60,000 付款状态</td><td>未付则是对博洛尼唯一真筹码</td></tr>
-        <tr><td>⑦ 800 库置物架</td><td>安装时间（10/11 没装）</td></tr>
-        <tr><td colspan="2"><b>⑧ 其他可选项</b>（一句话给我即可）：装修押金退还 · 地漏/角阀软管 · 窗户限位器/纱窗 · 空调/新风清洗 · 门套五金 · 电动晾衣架 · 收纳小件<br>
-        <span class="chip done">燃气开户点火 ✅</span> <span class="chip done">宽带 500M 入网 ✅</span> <span class="chip done">台面灶孔已开 ✅</span> <span class="chip done">止逆阀随烟机装 ✅</span> <span class="chip done">新风+中央空调 自带 ✅</span></td></tr>
-      </table>
-    </div>
-
-    <div class="tcard" style="background:#fbfbfd"><div style="font-size:12.5px;color:var(--muted)">待办版本：<b>V26（2026-10-12）</b> ｜ 上版 V25(10/11) · V23(9/28) ｜ 博洛尼返修明细见《博洛尼后续待办》单页</div></div>
-  </div>
-
-  <div class="view" id="v-buy">
-
-  <div class="tools">
-    <button class="tb primary" id="btnPrint">🖨 打印 / 存 PDF</button>
-    <button class="tb" id="btnCopy">📋 复制进度</button>
-    <button class="tb" id="btnSync">🔄 立即同步</button>
-    <button class="tb" id="btnReset">↺ 清空打勾</button>
-  </div>
-  <div class="hint" id="storeHint">改动会自动保存：连了云端就同步到仓库，没连就只存本机浏览器。</div>
-  <div class="say">🏷 <b>只标真正板材源</b>：<span class="fh h">甲醛·高</span> = 板式 / 人造板为主（定制柜、板式床、床头柜、斗柜）。<b>电器、五金、灯具、布艺、饰品一律不标</b>——它们不是甲醛矛盾点。</div>
-  <div class="say">✅ <b>10/19 晚改版：按房间 + 类型双级分类</b>（餐客厅 / 主卧 / 次卧·老人房 / 儿童房 / 书房 / 厨房 / 卫生间 / 阳台 / 玄关 / 全屋）<br>✅ <b>按房间</b>视图：每房间内再按<b>家具 / 家电 / 灯具 / 软装 / 主材 / 生活用品 / 施工收尾</b>分小类<br>✅ <b>10/19 改版：按「房间」分类</b>（客厅 / 餐厅 / 厨房 / 主卧·次卧 / 儿童房 / 书房 / 卫生间 / 阳台 / 玄关 / 全屋）。<b>🛒 第1批 = 双11 集中采购</b>，10/20 开启后一次性下单。价格已更新：<b>电视 ¥14,000 · 书房桌 ¥7,000 · 工学椅 OC1 Pro ¥3,700</b>。<br>✅ 已同步 <b>待办 V29（10/12）+ 预算表 10/12</b>：已定/已付项移出采购（主次卧床 / 床垫 / 岩板 / 餐桌 / 不锈钢门套 / 台面 / 踢脚线）；新增 <b>美缝+美容胶 ¥3,500 · 珐琅板 ¥10,000 · 洞洞板 ¥10,000</b>；<b>电脑 ¥30,000 已从预算删除</b>；金额栏 = 预算表口径。</div>
-
-  <div class="say">📌 <b>10/19 20:16 固化</b>：皇上在网页上填的 <b>9 项预估价（合计 ¥20,500）</b>已写进正式清单——主卧床头柜 ¥1,000 · 沙发边几 ¥1,000 · 洗地机 ¥3,000 · 落地灯 ¥1,000 · 餐边收纳柜 ¥5,000 · 儿童房珐琅板 ¥2,000 · 儿童房洞洞板+毛毡板 ¥1,000 · 书房洞洞板 ¥2,000 · 电子画屏 ¥4,500（<b>全部为预算表未列的新增项</b>）；"晾衣架"已按皇上操作删除。<b>待估项还剩 20 项</b>。</div>
-
-    <div class="card" style="border:2px solid #1d4ed8">
-    <div class="bh"><span class="idx" style="background:#1d4ed8">本月</span>🛒 本月采购清单（10/20 起下单）<span class="cnt">6 个空间</span></div>
-    <div class="bmeta">📅 <span class="t">10/20 双11 开启 → 本月内下单</span> ｜ 统一规则：<b>大件勾「延迟发货」</b>，家具/布艺到货即拆包散味；带安装的走「预约安装」，进场留到 11 月底后。</div>
-    <table class="t" style="margin-top:6px">
-      <tr><th style="width:96px">🛋 客厅</th><td>电视（<b>延迟发货</b>） · <b>扫地机器人</b> · <b>戴森吸尘器</b> · <b>洗地机</b> · <b>玄关电子画屏</b></td></tr>
-      <tr><th style="width:96px">🧸 儿童房</th><td><b>玩具收纳柜 + 书架</b> · <b>珐琅板 + 洞洞板 + 毛毡板墙面</b> · <b>儿童床 + 床垫</b></td></tr>
-      <tr><th style="width:96px">🍽 餐厅</th><td><b>餐边柜</b> · <b>餐椅</b> · <b>吊灯</b></td></tr>
-      <tr><th style="width:96px">📚 书房</th><td><b>升降桌</b> · <b>工学椅</b> · <b>不锈钢洞洞板</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛏 主卧</th><td><b>床头柜</b> · <b>床尾柜</b> · <b>首饰内衣柜</b></td></tr>
-      <tr><th style="width:96px">🛏 次卧</th><td><b>床头柜</b> · <b>床尾柜</b></td></tr>
-    </table>
-    <div class="say" style="margin-top:8px">⚠️ 与上面「双11 正式清单 19 项」的差别：<b>本单多了客厅 5 件家电 + 餐厅吊灯</b>；19 项那张是家具软装主清单。两处金额见下方按房间台账。</div>
-  </div>
-
-  <div class="card" style="border:2px solid #0f766e">
-    <div class="bh"><span class="idx" style="background:#0f766e">双11</span>🛒 双11 正式采购清单（19 项 · 10/19 定版）<span class="cnt">19 项</span></div>
-    <div class="bmeta">📅 <span class="t">10/20 预售 → 11/11</span> ｜ 家具类<b>不延迟发货</b>（11/10 前到，先散味）；带安装的选「<b>预约安装</b>」留到 11 月底后。</div>
-    <table class="t" style="margin-top:6px">
-      <tr><th style="width:96px">🧸 儿童房</th><td><b>儿童床 + 玩具收纳柜 + 书架（含床垫）</b> · <b>珐琅板</b> · <b>洞洞板 + 毛毡板</b></td></tr>
-      <tr><th style="width:96px">📚 书房</th><td><b>书桌（电动升降）</b> · <b>工学椅 清闲 OC1 Pro</b> · <b>洞洞板</b> · <b>可移动抽屉柜</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛏 主卧</th><td><b>床头柜</b> · <b>床尾杂物柜</b> · <b>首饰 / 内衣边柜</b> · <b>地毯</b></td></tr>
-      <tr><th style="width:96px">🛏 老人房</th><td><b>床头柜</b> · <b>床尾杂物柜</b> · <b>吸顶灯</b></td></tr>
-      <tr><th style="width:96px">🛋 餐客厅</th><td><b>餐边收纳柜</b> · <b>沙发边几</b> · <b>餐椅 ×4</b> · <b>地毯 4m × 2m</b></td></tr>
-    </table>
-    <div class="say" style="margin-top:8px">⚠️ 这 19 项是皇上 10/19 亲定的<b>真正双11 清单</b>；电视 / 灶具 / 扫地机 / 吸尘器 / 洗地机 / 落地灯 / 挂画 / 全身镜 / 飘窗 / 微波炉 / 电饭煲 / 窗帘 / 画屏 / 玄关柜 <b>已移到「第5批 · 双11 之外 · 待定」</b>，不丢，要买时说一声移回来。</div>
-  </div>
-
-  <div class="card" style="border:2px solid #7c3aed">
-    <div class="bh"><span class="idx" style="background:#7c3aed">11月</span>🛒 11 月采购清单（本月之外 · 剩余汇总）<span class="cnt">11 组 · 29 项</span></div>
-    <div class="bmeta">📅 <span class="t">11 月 · 双11 第二波（11/1–11/11）下单 → 11 月底前到</span> ｜ 家具/布艺到货即拆包散味；<b>上墙件（窗帘/挂画/灯具）等补漆前不装</b>，美缝排在 11 月中下旬。</div>
-    <table class="t" style="margin-top:6px">
-      <tr><th style="width:110px">🛋 客厅</th><td><b>地毯 4m × 2m</b> · <b>落地灯</b> · <b>挂画 / 摆件 / 饰品</b> · <b>绿植（含盆器，11 月底进）</b></td></tr>
-      <tr><th style="width:110px">🛏 主卧</th><td><b>地毯</b> · <b>挂墙全身镜</b> · <b>床品被褥 + 四件套</b></td></tr>
-      <tr><th style="width:110px">🛏 次卧</th><td><b>吸顶灯</b> · <b>飘窗桌</b> · <b>飘窗垫</b></td></tr>
-      <tr><th style="width:110px">📚 书房</th><td><b>可移动抽屉柜</b> · <b>单人沙发床</b></td></tr>
-      <tr><th style="width:110px">🍳 厨房</th><td><b>微波炉</b> · <b>电饭煲</b> · <b>厨具餐具</b></td></tr>
-      <tr><th style="width:110px">🚿 卫生间</th><td><b>浴室台盆</b> · <b>卫浴五金（毛巾架 / 置物架 / 挂钩）</b></td></tr>
-      <tr><th style="width:110px">🌿 阳台</th><td><b>阳台躺椅 + 茶几</b></td></tr>
-      <tr><th style="width:110px">🚪 玄关 / 电梯厅</th><td><b>不锈钢洞洞板</b> · <b>门垫 / 地垫</b> · <b>玄关展示小柜</b></td></tr>
-      <tr><th style="width:110px">🏠 全屋</th><td><b>窗帘（挂前先水洗）</b> · <b>垃圾桶 + 收纳小件</b> · <b>甲醛检测仪</b></td></tr>
-      <tr><th style="width:110px">🧹 施工收尾</th><td><b>全屋美缝 + 美容胶（11 月中下旬）</b> · <b>统一补漆（11 月底，打孔安装全结束后）</b></td></tr>
-      <tr><th style="width:110px">🎧 兴趣 / 看情况</th><td><b>B&amp;O 音响</b> · <b>投影仪</b> · <b>电脑</b></td></tr>
-    </table>
-    <div class="say" style="margin-top:8px">📌 <b>不在本单里的</b>：① 已买/已定（烟机方太X20 · 不锈钢柜 · 厨房珐琅板 · 岩板 · 餐桌 · 主次卧床 · 床垫 · 踢脚线 · 不锈钢门套）；② 本月/双11 清单里（客厅 5 件家电 · 儿童房 3 · 餐厅 3 · 书房 4 · 主卧 3 · 次卧 2）。⚠️ <b>灶具 ¥4,000 必须 10/20 单独下单</b>（周末跟烟机一起装），不在 11 月。</div>
-  </div>
-
-  <div class="vsw"><button id="vbRoom" class="on">🏠 按房间（时间标签 = 下单窗口）</button></div>
-  <div id="app"></div>
-
-  <div class="card">
-    <div class="bh"><span class="idx">¥</span>已在途 · 待付尾款（不属于新采购）</div>
-    <div class="money">已买/已定、只差尾款或等安装的，不是新买的东西——去《装修待办》跟。
-      <table>
-        <tr><td>全屋智能（华为鸿蒙智家）尾款</td><td style="text-align:right"><b>¥25,000</b></td></tr>
-        <tr><td>客厅不锈钢柜尾款（谈定 ¥7,000，已付 ¥6,000 · <b>10/20 发货 → 本周到货安装</b>，验货后再付）</td><td style="text-align:right"><b>¥1,000</b></td></tr>
-        <tr><td>烟机 <b>方太 X20</b>（<b>已购 ✅</b>，实付金额待补 · 等珐琅板装完再进场）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>工学椅 <b>清闲 OC1 Pro</b>（<b>已定款 ✅</b>，线下购买 · 待合适时机下单送货）</td><td style="text-align:right">待下单</td></tr>
-        <tr><td>轨道插座 ×2（<b>已安装完成 ✅</b> · 从采购清单移除）</td><td style="text-align:right">已完成</td></tr>
-        <tr><td>加湿器 → <b>火焰加湿壁炉</b>（<b>已购 ✅</b> · 从采购清单移除）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>床垫尾款（总 ¥21,000，已付 ¥18,000）</td><td style="text-align:right"><b>¥3,000</b></td></tr>
-        <tr><td>厨房不锈钢台面（已付清 ✅ 9/15 已装）</td><td style="text-align:right">¥9,300 已付</td></tr>
-        <tr><td>不锈钢门套（已付清 ✅ 10/12 验收）</td><td style="text-align:right">¥1,300 已付</td></tr>
-        <tr><td>阳台柜 + 吊顶 + 塑木（已付清 ✅ 完工）</td><td style="text-align:right">¥18,800 已付</td></tr>
-        <tr><td>岩板（岛台台面，<b>已全额付清</b> ¥8,000，国庆后安装）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>餐桌（<b>已定</b>，已付款）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>800 库置物架（已付 ¥1,500，货到待装）· 怪物拉篮 ¥2,000（已付）</td><td style="text-align:right">已付款</td></tr>
-        <tr><td>大件电器（冰箱/洗烘/蒸烤箱/直饮机，已购）</td><td style="text-align:right">11月底–12月中安装</td></tr>
-      </table>
-      <div style="margin-top:6px;color:#6b7280">※ 博洛尼 ¥350,000 已付清；<b>踢脚线 10/12 已完成</b>（预算表未单列，含在硬装 ¥50,000 内）。</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="bh"><span class="idx">!</span>三个"别买早"的坑</div>
-    <div class="warn"><b>① 别让双11大件 11 月前送到工地</b>——还没保洁、安装位没定型。下单统一约"延迟发货 + 预约安装"。</div>
-    <div class="warn"><b>② 墙布/岩板完成前别买"上墙件"</b>（灯具、挂画、电视壁挂、镜柜）——二次脏、二次打孔。</div>
-    <div class="warn"><b>③ 量尺前别买尺寸件</b>（餐桌椅、茶几、床头柜）——按岛台↔餐边柜实际净空定。</div>
-    <div class="say">排序四问：① 甲醛/异味源？→ 越早越好 ② 要现场量尺？→ 排在该工序之后 ③ 有大促价差不急用？→ 压双11预售 ④ 装饰/易碎最终落位？→ 保洁后、家具进场后</div>
-  </div>
-
-  </div>
-
-  <div class="view" id="v-budget">
-    <div class="bhero">
-      <div class="bkpi"><div class="k">总预算</div><div class="v">¥993,400</div></div>
-      <div class="bkpi p"><div class="k">已付</div><div class="v">¥681,000</div></div>
-      <div class="bkpi d"><div class="k">待付</div><div class="v">¥312,400</div></div>
-    </div>
-    <div class="barwrap">
-      <div class="t"><span>已付进度 68.2%</span><span>还剩 31.8%</span></div>
-      <div class="track"><i></i></div>
-    </div>
-
-    <h2 class="sec">🔴 大额待支出项（单笔 ≥ ¥10,000）</h2>
-    <div class="tcard">
-      <table class="t bigl">
-        <tr><th style="width:200px">项目</th><th style="width:100px" class="r">金额</th><th>说明 / 时间</th></tr>
-        <tr class="now"><td><b>契税（1.5%）</b></td><td class="amt">¥112,500</td><td>办证前必缴 —— 收房固定费用</td></tr>
-        <tr><td>备用金（机动）</td><td class="amt">¥35,000</td><td>9/28 后新增项靠它兜底</td></tr>
-        <tr><td>全屋智能尾款（华为）</td><td class="amt">¥25,000</td><td>已验收 ✅ 可结</td></tr>
-        <tr><td>兴趣件（音响/咖啡机/投影）</td><td class="amt">¥18,000</td><td>非必需，双11 按需</td></tr>
-        <tr><td>儿童家具</td><td class="amt">¥15,000</td><td>实木成品 · 年底前进场（甲醛源，宜早）</td></tr>
-        <tr><td>电视（海信）</td><td class="amt">¥14,000</td><td>双11（10/19 更新价）</td></tr>
-        <tr><td>书房家具</td><td class="amt">¥10,700</td><td>升降桌 ¥7,000 + 工学椅 OC1 Pro ¥3,700</td></tr>
-        <tr><td>灯具 &amp; 饰品</td><td class="amt">¥10,000</td><td>保洁后、家具进场后</td></tr>
-        <tr><td>厨房珐琅板</td><td class="amt">¥7,000</td><td>✅ 已谈定（原报价 ¥11,994）· 待施工</td></tr>
-        <tr><td>不锈钢洞洞板</td><td class="amt">¥10,000</td><td>延后 11 月</td></tr>
-        <tr class="sum"><td><b>以上合计</b></td><td class="amt">¥257,200</td><td><b>占待付 82%</b> —— 其余 18% 是零散小项</td></tr>
-      </table>
-    </div>
-
-    <h2 class="sec">📊 五大项进度</h2>
-      <div class="bbig">
-        <div class="hd"><span class="nm">收房固定费用</span><span class="pc">18%</span></div>
-        <div class="track"><i style="width:17.6%"></i></div>
-        <div class="l1"><span>总 ¥136,500</span><span class="ok">已付 ¥24,000</span><span class="du">待付 ¥112,500</span></div>
-        <div class="bnote">契税 ¥112,500 占绝对大头（办证前必须付）</div>
-      </div>
-      <div class="bbig">
-        <div class="hd"><span class="nm">全屋定制</span><span class="pc">92%</span></div>
-        <div class="track"><i style="width:91.6%"></i></div>
-        <div class="l1"><span>总 ¥542,200</span><span class="ok">已付 ¥499,200</span><span class="du">待付 ¥43,000</span></div>
-        <div class="bnote">待付：全屋智能尾款 ¥25,000 + 珐琅板 ¥7,000 + 洞洞板 ¥10,000 + 不锈钢柜尾款 ¥1,000</div>
-      </div>
-      <div class="bbig">
-        <div class="hd"><span class="nm">软装</span><span class="pc">62%</span></div>
-        <div class="track"><i style="width:62.0%"></i></div>
-        <div class="l1"><span>总 ¥154,500</span><span class="ok">已付 ¥97,000</span><span class="du">待付 ¥57,500</span></div>
-        <div class="bnote">待付：儿童/书房家具 ¥25,000 · 卧室家具 ¥13,000 · 灯具饰品 ¥10,000（<b>含餐厅吊灯 ¥2,000</b>） · 客厅家具 ¥8,000 · 窗帘尾款 ¥1,500</div>
-      </div>
-      <div class="bbig">
-        <div class="hd"><span class="nm">家电</span><span class="pc">52%</span></div>
-        <div class="track"><i style="width:52.2%"></i></div>
-        <div class="l1"><span>总 ¥115,000</span><span class="ok">已付 ¥60,000</span><span class="du">待付 ¥55,000</span></div>
-        <div class="bnote">待付：双11 主战场（电视/厨电/小家电/兴趣件）；较 9/22 版<b>删掉「电脑 ¥30,000」</b> → 大项预算 −3 万</div>
-      </div>
-      <div class="bbig">
-        <div class="hd"><span class="nm">其他</span><span class="pc">2%</span></div>
-        <div class="track"><i style="width:1.9%"></i></div>
-        <div class="l1"><span>总 ¥45,500</span><span class="ok">已付 ¥800</span><span class="du">待付 ¥44,700</span></div>
-        <div class="bnote">待付：备用金 ¥35,000 + 搬家/保洁/除醛 ¥6,200</div>
-      </div>
-
-    <h2 class="sec">📋 分项明细 <span style="font-size:12.5px;font-weight:500;color:var(--muted)">（橙色 = 大额待付）</span></h2>
-      <div class="bdbox">
-        <h3>收房固定费用 <span class="sb">总 ¥136,500 · 已付 ¥24,000 · 待付 ¥112,500</span></h3>
-        <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
-        <tbody>
-        <tr class="hl"><td class="c">税费及行政费用</td><td>契税（1.5%）</td><td class="r">¥112,500</td><td class="r">—</td><td class="r">¥112,500</td></tr>
-        <tr class="fin"><td class="c"></td><td>维修基金</td><td class="r">¥12,000</td><td class="r">¥12,000</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c">物业及公共费用</td><td>物业费（预缴12个月）</td><td class="r">¥12,000</td><td class="r">¥12,000</td><td class="r">✅</td></tr>
-        </tbody></table>
-        <div class="bnote">印花税 / 房产证办理 / 水电燃气预存：暂未列金额</div>
-      </div>
-      <div class="bdbox">
-        <h3>全屋定制 <span class="sb">总 ¥545,200 · 已付 ¥499,200 · 待付 ¥46,000</span></h3>
-        <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
-        <tbody>
-        <tr class="fin"><td class="c">硬装补充和调整</td><td>墙体拆改等</td><td class="r">¥50,000</td><td class="r">¥50,000</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c">全屋定制柜</td><td>设计费</td><td class="r">¥25,000</td><td class="r">¥25,000</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c"></td><td>定制柜（博洛尼，≈50㎡投影）</td><td class="r">¥350,000</td><td class="r">¥350,000</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c">电梯厅</td><td>鞋柜（索菲亚）</td><td class="r">¥5,800</td><td class="r">¥5,800</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c">阳台</td><td>阳台柜 / 吊顶 / 塑木地板</td><td class="r">¥18,800</td><td class="r">¥18,800</td><td class="r">✅</td></tr>
-        <tr class="hl"><td class="c">全屋智能</td><td>开关·窗帘·AC+AP·智能灯（华为）</td><td class="r">¥50,000</td><td class="r">¥25,000</td><td class="r">¥25,000</td></tr>
-        <tr><td class="c">其他</td><td>不锈钢柜子（谈定 ¥7,000）</td><td class="r">¥7,000</td><td class="r">¥6,000</td><td class="r">¥1,000</td></tr>
-        <tr class="fin"><td class="c"></td><td>厨房不锈钢门套</td><td class="r">¥1,300</td><td class="r">¥1,300</td><td class="r">✅</td></tr>
-        <tr class="hl"><td class="c"></td><td>厨房珐琅板（谈定）</td><td class="r">¥7,000</td><td class="r">—</td><td class="r">¥7,000</td></tr>
-        <tr class="hl"><td class="c"></td><td>不锈钢洞洞板</td><td class="r">¥10,000</td><td class="r">—</td><td class="r">¥10,000</td></tr>
-        <tr class="fin"><td class="c"></td><td>厨房不锈钢台面</td><td class="r">¥9,300</td><td class="r">¥9,300</td><td class="r">✅</td></tr>
-        <tr class="fin"><td class="c"></td><td>岩板（岛台台面）</td><td class="r">¥8,000</td><td class="r">¥8,000</td><td class="r">✅</td></tr>
-        </tbody></table>
-        <div class="bnote">✅ 博洛尼 ¥350,000 已付清，无尾款筹码 ｜ 岩板 ¥8,000 已全额付清 ｜ ✅ 珐琅板谈定 ≈¥7,000（原报价 ¥11,994）</div>
-      </div>
-      <div class="bdbox">
-        <h3>软装 <span class="sb">总 ¥154,500 · 已付 ¥97,000 · 待付 ¥57,500</span></h3>
-        <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
-        <tbody>
-        <tr><td class="c">客厅家具</td><td>大沙发✅ / 单人沙发 / 餐椅 / 餐桌✅ / 茶几 / 地毯</td><td class="r">¥50,000</td><td class="r">¥42,000</td><td class="r">¥8,000</td></tr>
-        <tr class="hl"><td class="c">卧室家具</td><td>主卧床✅ / 次卧床✅ / 床垫(尾3k) / 成品斗柜</td><td class="r">¥41,000</td><td class="r">¥28,000</td><td class="r">¥13,000</td></tr>
-        <tr><td class="c">窗帘 / 墙布</td><td>客厅窗帘（尾1.5k） / 墙布✅</td><td class="r">¥25,000</td><td class="r">¥23,500</td><td class="r">¥1,500</td></tr>
-        <tr class="hl"><td class="c">儿童家具</td><td>实木成品</td><td class="r">¥15,000</td><td class="r">—</td><td class="r">¥15,000</td></tr>
-        <tr class="hl"><td class="c">书房家具</td><td>升降桌 ¥7,000 + 工学椅 OC1 Pro ¥3,700</td><td class="r">¥10,700</td><td class="r">—</td><td class="r">¥10,700</td></tr>
-        <tr class="hl"><td class="c">灯具 &amp; 饰品</td><td>其余灯具 / 饰品（<b>含餐厅吊灯 ¥2,000</b>，子项单列不重复计）</td><td class="r">¥10,000</td><td class="r">—</td><td class="r">¥10,000</td></tr>
-        <tr class="fin"><td class="c">杂项</td><td>怪物拉篮 / 800库置物架</td><td class="r">¥3,500</td><td class="r">¥3,500</td><td class="r">✅</td></tr>
-        </tbody></table>
-        <div class="bnote">✅ 800库置物架 ¥1,500 已付（货到待安装）</div>
-      </div>
-      <div class="bdbox">
-        <h3>家电 <span class="sb">总 ¥114,000 · 已付 ¥60,000 · 待付 ¥54,000</span></h3>
-        <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
-        <tbody>
-        <tr class="hl"><td class="c">大家电</td><td>冰箱✅ / 洗烘✅ / 电视（待买 ¥14,000）</td><td class="r">¥54,000</td><td class="r">¥40,000</td><td class="r">¥14,000</td></tr>
-        <tr><td class="c">厨房电器</td><td>蒸烤箱✅ / 微波炉 / 燃气灶 / 抽烟机</td><td class="r">¥23,000</td><td class="r">¥10,000</td><td class="r">¥13,000</td></tr>
-        <tr><td class="c">小家电</td><td>电饭煲 / 吸尘器 / 直饮机✅ / 扫地机器人</td><td class="r">¥19,000</td><td class="r">¥10,000</td><td class="r">¥9,000</td></tr>
-        <tr class="hl"><td class="c">兴趣（非必需）</td><td>音响 / 咖啡机 / 投影仪</td><td class="r">¥18,000</td><td class="r">—</td><td class="r">¥18,000</td></tr>
-        </tbody></table>
-        <div class="bnote">待付大头，建议双11 一次配齐（下单约「延迟发货 + 预约安装」）</div>
-      </div>
-      <div class="bdbox">
-        <h3>其他 <span class="sb">总 ¥45,500 · 已付 ¥800 · 待付 ¥44,700</span></h3>
-        <table class="bd"><thead><tr><th>类别</th><th>项目</th><th class="r">预算</th><th class="r">已付</th><th class="r">待付</th></tr></thead>
-        <tbody>
-        <tr class="hl"><td class="c">备用金</td><td>机动（9/28 后新增项兜底）</td><td class="r">¥35,000</td><td class="r">—</td><td class="r">¥35,000</td></tr>
-        <tr><td class="c">其他费用</td><td>搬家 ¥3,000 / 开荒保洁 ¥2,000 / 甲醛检测治理 ¥2,000</td><td class="r">¥7,000</td><td class="r">¥800</td><td class="r">¥6,200</td></tr>
-        <tr><td class="c">美缝</td><td>美缝 + 美容胶（客厅地面 + 3 个卫生间）</td><td class="r">¥3,500</td><td class="r">—</td><td class="r">¥3,500</td></tr>
-        </tbody></table>
-        <div class="bnote">✅ 美缝 + 美容胶 <b>¥3,500</b> 已补列（未付）｜ 备用金 ¥35,000 为其余机动</div>
-      </div>
-
-    <h2 class="sec">🔄 预算 ↔ 待办 对账</h2>
-    <div class="tcard">
-      <table class="t">
-        <tr><th style="width:200px">项</th><th>结论</th></tr>
-        <tr><td>不锈钢柜 ¥7,000</td><td>✅ 对得上（已付 ¥6,000，待付 ¥1,000）</td></tr>
-        <tr><td>不锈钢门套 ¥1,300</td><td>✅ 对得上（已付清，已验收）</td></tr>
-        <tr><td>厨房不锈钢台面 ¥9,300</td><td>✅ 对得上（已付清）</td></tr>
-        <tr><td>全屋智能尾款 ¥25,000</td><td>✅ 对得上（已验收可结）</td></tr>
-        <tr><td>不锈钢洞洞板 ¥10,000</td><td>✅ 对得上（待付，延后 11 月）</td></tr>
-        <tr><td>契税 ¥112,500</td><td>✅ 对得上（收房固定费用）</td></tr>
-        <tr><td>阳台柜/吊顶/塑木 ¥18,800</td><td>✅ 已全额付清（此前剩余 ¥1,800 已结）</td></tr>
-        <tr><td>美缝 + 美容胶</td><td>✅ 已补列 <b>¥3,500</b>（未付）</td></tr>
-        <tr><td>岩板（岛台台面）</td><td>✅ 已补列 <b>¥8,000</b>（已全额付清）</td></tr>
-        <tr><td>餐厅吊灯</td><td>✅ 属「灯具 ¥10,000」子项（单独列出，<b>不重复计</b>）</td></tr>
-        <tr class="now"><td>厨房珐琅板</td><td>✅ <b>已谈定 ≈¥7,000 出头</b>（原报价 ¥11,994）→ <b>省 ≈¥5,000</b> · 待施工</td></tr>
-        <tr><td>家电口径变化</td><td>ℹ️ 10/12 版<b>删掉「电脑 ¥30,000」</b> → 家电 145,000 → 115,000</td></tr>
-        <tr><td>总预算变化</td><td>ℹ️ 9/22 ¥988,900 → 现值 <b>¥993,400（+4,500）</b>：补录 岩板 8,000 + 美缝 3,500 · 新增 珐琅板(谈定 7,000)/洞洞板/门套 +18,300 · 不锈钢柜 −5,000 · 家电 −30,000 · 软装 +10,000 · 餐厅吊灯不重复计 · <b>10/19 调价：电视 −1,000 · 书房桌/工学椅 +700</b></td></tr>
-      </table>
-    </div>
-
-    <div class="bdbox" style="background:#fbfbfd"><div class="bnote">数据源：《装修预算表》<b>2026-10-12 版</b>（6 sheets：汇总/收房/全屋定制/软装/家电/杂项）。待付大头并非装修本体：<b>契税 ¥112,500 ＋ 软装 ¥57,500 ＋ 家电 ¥55,000</b>（占待付 72%）。</div></div>
-  </div>
-
-  <footer>太子 整理 · v19 · 待办 V29(10/12) + 采购清单(V29+预算10/12+甲醛标签+二级分类) + 预算总览(10/12 补录) · 状态自动同步到仓库</footer>
+<div class="summary">
+<div class="summary-box"><div class="summary-num" style="color:#4caf50">82%</div><div class="summary-label">综合完工率</div></div>
+<div class="summary-box"><div class="summary-num">¥82万</div><div class="summary-label">已付</div></div>
+<div class="summary-box"><div class="summary-num">¥17万</div><div class="summary-label">待付</div></div>
+<div class="summary-box"><div class="summary-num">30</div><div class="summary-label">已完成项</div></div>
 </div>
 
-<div class="mask" id="cfgMask">
-  <div class="modal">
-    <h3>☁️ 云同步设置</h3>
-    <p>两种方式选一个。<b>要分享给家人 → 选「云端代理」</b>：家人打开你发的链接就能用，什么都不用填。</p>
-    <div class="row"><label>同步方式</label>
-      <select id="fMode">
-        <option value="worker">云端代理（推荐 · 家人零配置）</option>
-        <option value="gh">GitHub 直连（每台设备都要填 token）</option>
-      </select></div>
-
-    <div id="wBox">
-      <div class="row"><label>Worker 地址</label><input id="fWorker" placeholder="https://xxx.workers.dev"></div>
-      <div class="row"><label>口令（可选 · 防陌生人乱改）</label><input id="fKey" placeholder="家里统一口令"></div>
-      <p>🟢 密钥（GitHub token）存在云端 Worker 里，<b>不进任何人的浏览器</b>，家人不需要任何账号。</p>
-      <p>🔗 分享给家人时用这个格式（会自动记住，打开即用）：<br>
-        <code id="shareTpl">https://…/zhuangxiu/#w=Worker地址&key=口令</code></p>
-    </div>
-
-    <div id="ghBox">
-      <div class="row"><label>仓库 owner</label><input id="fOwner" placeholder="Ricardopan"></div>
-      <div class="row"><label>仓库名</label><input id="fRepo" placeholder="report2604"></div>
-      <div class="row"><label>分支</label><input id="fBranch" placeholder="main"></div>
-      <div class="row"><label>状态文件路径</label><input id="fPath" placeholder="zhuangxiu/state.json"></div>
-      <div class="row"><label>GitHub Token（只存本机浏览器，不写进网页）</label><input id="fToken" type="password" placeholder="github_pat_..." autocomplete="off"></div>
-      <p>💡 建 token：GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → 只授权 <b>report2604</b> → <b>Contents = Read and write</b> → 90 天。</p>
-    </div>
-
-    <div class="mb">
-      <button class="pri" id="cfgSave">保存并连接</button>
-      <button id="cfgClose">关闭</button>
-      <button class="dg" id="cfgClear">断开（清除本机密钥）</button>
-    </div>
-  </div>
+<!-- Tabs -->
+<div class="tabs" id="tabs">
+<button class="tab active" onclick="switchTab('todo')">📋 待办</button>
+<button class="tab" onclick="switchTab('buy')">🛒 采购清单</button>
+<button class="tab" onclick="switchTab('budget')">💰 预算总览</button>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- ===== TODO TAB ===== -->
+<div id="v-todo">
+
+<!-- Timeline -->
+<div class="card">
+<h2>⏱ 时间轴</h2>
+<div class="tl">
+<div class="tl-item tl-done"><div class="tl-date">10/1</div><div class="tl-label">✅ 通风启动</div></div>
+<div class="tl-item tl-now"><div class="tl-date">12/9–10</div><div class="tl-label">🟡 全屋补漆（周三周四）</div></div>
+<div class="tl-item tl-warn"><div class="tl-date">12月底</div><div class="tl-label">🔴 CMA 预检 — ⚠️ 还没约！</div></div>
+<div class="tl-item tl-pending"><div class="tl-date">1月中</div><div class="tl-label">⏳ CMA 正式检测</div></div>
+<div class="tl-item tl-pending"><div class="tl-date">1月底</div><div class="tl-label">⏳ 入住（春节 2/6 前）</div></div>
+</div>
+</div>
+
+<!-- Urgent -->
+<div class="card" style="border-left:4px solid #e74c3c">
+<h2>🔴 本周必须做</h2>
+<div class="todo-item"><span class="todo-badge">🔴</span><div class="todo-text"><b>📞 预约 CMA 检测机构</b><div class="todo-note">12月底预检只剩3周，年底排期满，本周必须约</div></div></div>
+<div class="todo-item"><span class="todo-badge">🟡</span><div class="todo-text"><b>🎨 全屋补漆</b><div class="todo-note">12/9–10（周三周四）施工</div></div></div>
+</div>
+<div class="card"><h2>📅 12月待办</h2>
+<div class="todo-item"><span class="todo-badge">🟠</span><div class="todo-text"><b>🪑 餐椅 ×4</b><div class="todo-note">已下单，等到货</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🧹 补漆后局部清洁</b><div class="todo-note">补漆后清一次灰</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🚪 电梯间不锈钢洞洞板</b><div class="todo-note">还没装</div></div></div>
+<div class="todo-item"><span class="todo-badge">🟠</span><div class="todo-text"><b>🛁 卫浴毛巾架/置物架</b><div class="todo-note">挑选中</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🍳 微波炉 + 电饭煲</b><div class="todo-note">还没买</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🛋 地毯（客厅+主卧）+ 挂画饰品</b><div class="todo-note">还没买</div></div></div>
+<div class="todo-item"><span class="todo-badge">💭</span><div class="todo-text"><b>💡 客厅落地灯（氛围）</b><div class="todo-note">待定，皇上考虑中</div></div></div>
+</div>
+<div class="card"><h2>🏠 CMA检测 → 入住</h2>
+<div class="todo-item"><span class="todo-badge">🔴</span><div class="todo-text"><b>🏠 CMA 预检</b><div class="todo-note">封闭12h，甲醛≤0.08（有小孩建议≤0.06）</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🧹 入住前终保洁</b><div class="todo-note">专业队，CMA后1–3天</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🛏 床品被褥 + 四件套</b><div class="todo-note">入住前买</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🍽 厨具餐具</b><div class="todo-note">入住前买</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🗑 垃圾桶 + 收纳小件</b><div class="todo-note">入住前买</div></div></div>
+<div class="todo-item"><span class="todo-badge">⭕</span><div class="todo-text"><b>🌿 绿植</b><div class="todo-note">入住前买</div></div></div>
+</div>
+<div class="card"><h2>✅ 已完成（30项）</h2>
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 岛台+岩板+餐桌安装验收</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 全屋智能（华为）交付验收</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 博洛尼 10/11 批次整改</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 博洛尼 11/9 收尾返修</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 不锈钢门套+不锈钢柜+不锈钢洞洞板（书房等）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 踢脚线 全部完成</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 全屋美缝+美容胶</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 墙布 施工完成</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 阳台吊顶+柜</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 厨房不锈钢台面</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 厨房珐琅板墙面</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 燃气开户点火 + 宽带 500M 入网</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 主卧床+次卧床+床垫</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 主沙发 + 茶几</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 床头柜（全屋）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 主卧斗柜</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 儿童房实木家具 全套</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 书房家具（升降桌+工学椅+抽屉柜）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 电梯厅鞋柜（索菲亚）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 利勃海尔冰箱</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 博世洗烘+蒸烤箱+直饮机</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 电视 海信 85Q8S</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 霍尼韦尔烟机+方太灶具（已安装）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 大疆扫地机器人+戴森吸尘器（已安装）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 餐厅吊灯 + 全屋大部分灯具</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 窗帘挂装（已水洗）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 窗帘电机 全屋完成</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 除醛耗材 已更换</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 全屋开荒保洁（12/6 周六）</span>
+<span style="background:#e8f5e9;color:#2e7d32;padding:3px 8px;border-radius:4px;font-size:12px">✅ 10/1 通风启动（已满2个月+）</span>
+</div></div>
+<div class="note">⚠️ CMA机构还没约！12月底预检只剩3周，年底排期满。<br>🟡 12/9–10 补漆施工，之后再清一次灰。<br>✅ 10/1 通风启动，已满2个月+<br>📌 入住目标：1月底（2027春节 2/6 前）<br>📌 哈尔滨旅行：12/17–12/20</div>
+</div><!-- /v-todo -->
+<div id="v-buy" style="display:none">
+<div class="card"><h2>🛒 待采购 / 待安装</h2>
+<div class="purchase-row" style="font-weight:600;background:#fafafa"><span class="purchase-name">项目</span><span class="purchase-room">房间</span><span class="purchase-cat">分类</span><span class="purchase-amt">金额</span><span class="purchase-note">状态</span></div>
+<div class="purchase-row"><span class="purchase-name">餐椅 ×4</span><span class="purchase-room">餐厅</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥3,000</span><span class="purchase-note">已下单未到货</span></div>
+<div class="purchase-row"><span class="purchase-name">微波炉</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥1,000</span><span class="purchase-note"></span></div>
+<div class="purchase-row"><span class="purchase-name">电饭煲</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥1,000</span><span class="purchase-note"></span></div>
+<div class="purchase-row"><span class="purchase-name">地毯 客厅 4×2m</span><span class="purchase-room">客厅</span><span class="purchase-cat">软装·布艺</span><span class="purchase-amt">待估</span><span class="purchase-note"></span></div>
+<div class="purchase-row"><span class="purchase-name">地毯 主卧</span><span class="purchase-room">主卧</span><span class="purchase-cat">软装·布艺</span><span class="purchase-amt">待估</span><span class="purchase-note"></span></div>
+<div class="purchase-row"><span class="purchase-name">挂画/摆件/饰品</span><span class="purchase-room">全屋</span><span class="purchase-cat">软装·饰品</span><span class="purchase-amt">待估</span><span class="purchase-note">含灯具预算</span></div>
+<div class="purchase-row"><span class="purchase-name">客厅落地灯（氛围）</span><span class="purchase-room">客厅</span><span class="purchase-cat">灯具</span><span class="purchase-amt">¥2,000</span><span class="purchase-note">待定要不要买</span></div>
+<div class="purchase-row"><span class="purchase-name">卫浴毛巾架+置物架</span><span class="purchase-room">卫生间</span><span class="purchase-cat">卫浴·五金</span><span class="purchase-amt">¥1,000</span><span class="purchase-note">挑选中</span></div>
+<div class="purchase-row"><span class="purchase-name">电梯间不锈钢洞洞板</span><span class="purchase-room">玄关</span><span class="purchase-cat">主材·安装</span><span class="purchase-amt">¥2,000</span><span class="purchase-note">还没装</span></div>
+<div class="purchase-row"><span class="purchase-name">床品被褥+四件套</span><span class="purchase-room">全屋</span><span class="purchase-cat">生活用品</span><span class="purchase-amt">¥3,000</span><span class="purchase-note">入住前</span></div>
+<div class="purchase-row"><span class="purchase-name">厨具餐具</span><span class="purchase-room">厨房</span><span class="purchase-cat">生活用品</span><span class="purchase-amt">¥3,500</span><span class="purchase-note">入住前</span></div>
+<div class="purchase-row"><span class="purchase-name">垃圾桶+收纳小件</span><span class="purchase-room">全屋</span><span class="purchase-cat">生活用品</span><span class="purchase-amt">¥1,500</span><span class="purchase-note">入住前</span></div>
+<div class="purchase-row"><span class="purchase-name">绿植</span><span class="purchase-room">全屋</span><span class="purchase-cat">软装·饰品</span><span class="purchase-amt">¥1,000</span><span class="purchase-note">入住前</span></div>
+</div>
+<div class="card"><h2>✅ 已购 / 已装</h2>
+<div class="purchase-row" style="font-weight:600;background:#fafafa"><span class="purchase-name">项目</span><span class="purchase-room">房间</span><span class="purchase-cat">分类</span><span class="purchase-amt">金额</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 电视 海信85Q8S</span><span class="purchase-room">客厅</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥14,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 霍尼韦尔烟机</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥8,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 方太灶具</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥4,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 大疆扫地机器人</span><span class="purchase-room">客厅</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥5,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 戴森吸尘器</span><span class="purchase-room">客厅</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥3,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 冰箱 利勃海尔</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥25,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 博世洗烘套装</span><span class="purchase-room">阳台</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥15,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 博世蒸烤箱</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥10,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 博世直饮机</span><span class="purchase-room">厨房</span><span class="purchase-cat">家电</span><span class="purchase-amt">¥10,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 主卧床+床垫</span><span class="purchase-room">主卧</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥28,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 次卧床</span><span class="purchase-room">次卧</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥3,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 主沙发</span><span class="purchase-room">客厅</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥35,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 茶几</span><span class="purchase-room">客厅</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥3,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 床头柜×2</span><span class="purchase-room">主卧/次卧</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥2,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 主卧斗柜</span><span class="purchase-room">主卧</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥10,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 儿童房实木家具</span><span class="purchase-room">儿童房</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥15,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 书房升降桌+工学椅</span><span class="purchase-room">书房</span><span class="purchase-cat">家具</span><span class="purchase-amt">¥10,700</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 餐厅吊灯</span><span class="purchase-room">餐厅</span><span class="purchase-cat">灯具</span><span class="purchase-amt">¥2,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 灯具（全屋大部分）</span><span class="purchase-room">全屋</span><span class="purchase-cat">灯具</span><span class="purchase-amt">¥8,000</span></div>
+<div class="purchase-row purchase-done"><span class="purchase-name">✅ 窗帘</span><span class="purchase-room">全屋</span><span class="purchase-cat">软装·布艺</span><span class="purchase-amt">¥15,000</span></div>
+</div>
+<div class="note">已知金额合计约 ¥244,700（已购部分）<br>待估项：地毯×2、挂画饰品——金额待皇上确认</div>
+</div><!-- /v-buy -->
+<div id="v-budget" style="display:none">
+<div class="card"><h2>💰 预算总览（2026-12-08 估算）</h2>
+<div class="summary">
+<div class="summary-box"><div class="summary-num">¥99万</div><div class="summary-label">总预算</div></div>
+<div class="summary-box"><div class="summary-num" style="color:#4caf50">¥82万</div><div class="summary-label">已付</div></div>
+<div class="summary-box"><div class="summary-num" style="color:#e67e22">¥17万</div><div class="summary-label">待付</div></div>
+<div class="summary-box"><div class="summary-num">82%</div><div class="summary-label">付款进度</div></div>
+</div>
+<div class="bar-wrap"><div class="bar-fill" style="width:82%"></div></div>
+<p style="font-size:12px;color:#888;margin:4px 0">⏳ 进度条 = 已付/总预算</p>
+<table class="budget-table">
+<tr><th>大项</th><th>预算</th><th>已付</th><th>待付</th><th>占比</th></tr>
+<tr><td>收房固定费用</td><td>¥136,500</td><td>¥24,000</td><td>¥112,500</td><td>13%</td></tr>
+<tr><td>全屋定制</td><td>¥542,200</td><td>¥499,200</td><td>¥43,000</td><td>54%</td></tr>
+<tr><td>软装</td><td>¥154,500</td><td>¥120,000</td><td>¥34,500</td><td>15%</td></tr>
+<tr><td>家电</td><td>¥115,000</td><td>¥102,000</td><td>¥13,000</td><td>11%</td></tr>
+<tr><td>其他</td><td>¥45,500</td><td>¥76,800</td><td>¥-31,300</td><td>4%</td></tr>
+<tr class="total-row"><td><b>合计</b></td><td><b>¥993,700</b></td><td><b>¥822,000</b></td><td><b>¥171,700</b></td><td>100%</td></tr>
+</table>
+<div class="note">
+⚠️ <b>已付金额为估算值</b>，10/20后新增付款项较多，请皇上核对实际支出。<br>
+💰 待付大头：<b>契税 ¥112,500</b>（收房时付）<br>
+📦 剩余采购（微波炉/电饭煲/地毯/挂画/落地灯/洞洞板/卫浴五金/生活用品等）约 ¥2–3万<br>
+🔧 CMA检测 + 终保洁 + 补漆 约 ¥5,000–8,000<br>
+</div>
+</div>
+</div><!-- /v-budget -->
+<div style="text-align:center;padding:16px;color:#aaa;font-size:11px">
+    线上版 v37 · 生成 2026-12-08 15:25 · 
+    <a href="https://ricardopan.github.io/Trip/zhuangxiu/" target="_blank">ricardopan.github.io/Trip/zhuangxiu/</a>
+</div>
+</div><!-- /wrap -->
 
 <script>
-/* ============ 1. 基础数据（我维护的部分，改这里 = 以后更新清单内容） ============ */
-const GRP=['客厅','餐厅','主卧','次卧（老人房）','儿童房','书房','厨房','卫生间','阳台','玄关 / 电梯厅','全屋 / 通用','兴趣 / 未定'];
-const TGRP=['家具','家电','灯具','软装 · 布艺','软装 · 饰品','主材 / 安装','生活用品','施工收尾','兴趣','待分类'];
-const BATCHES = [
-  {id:'b0', idx:'0', title:'第0批 · 10 月批次（原第 0+1 批合并）', time:'现在 – 10月',
-   note:'<b>甲醛源先下单</b>（越早进场越早散味，纳入通风）；其余项以现场量尺 / 待确认为前提。'},
-  {id:'b2', idx:'1', title:'第1批 · 🛒 双11 正式采购清单（19 项 · 10/20 起）', time:'10/20 预售 → 11/11',
-   note:'<b>皇上 10/19 定版</b>：儿童房 3 · 书房 5 · 主卧 4 · 老人房 3 · 餐客厅 4 = <b>19 项</b>。⚠️ 家具类<b>不延迟发货</b>（11/10 前到、先散味）；带安装的选「<b>预约安装</b>」留到 11 月底后。'},
-  {id:'b6', idx:'4', title:'第5批 · 📦 双11 之外 · 待定（家电 / 软装 / 玄关）', time:'未定 · 皇上未列入双11',
-   note:'<b>不在 10/19 版双11 正式清单内</b>，暂存不丢：电视 · 灶具 · 扫地机 · 吸尘器 · 洗地机 · 落地灯 / 其余灯具 · 挂画饰品 · 全身镜 · 飘窗桌垫 · 微波炉 · 电饭煲 · 窗帘 · 电子画屏 · 玄关展示小柜。<b>要买时说一声，我移回第1批</b>。'},
-  {id:'b3', idx:'2', title:'第2批 · 11月底–12月初（收尾）', time:'打孔安装全部结束后',
-   note:'<b>补漆</b>：所有打孔安装结束后统一补。（两处小补漆已交博洛尼，不在此列）'},
-  {id:'b4', idx:'3', title:'第3批 · 12月–1月（入住前）', time:'CMA 后 → 入住前',
-   note:'生活用品进场。<b>标「预算外」的由备用金 ¥35,000 兜底</b>。'},
-  {id:'b5', idx:'5', title:'第4批 · 兴趣 / 未定', time:'入住后',
-   note:'非必需不急。⚠️ <b>电脑 ¥30,000 已在 10/12 预算中删除</b>，如要买属超预算。'}
-];
-const ITEMS = [
-  {id:'p61', b:'b2', g:'客厅', t:'家具', fh:'n', n:'沙发边几', nt:'沙发侧边 · 预算表未列（新增）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p05', b:'b2', g:'餐厅', t:'家具', fh:'m', n:'餐椅 ×4', nt:'与餐桌同批 · 量岛台 ↔ 餐边柜净空 · 4 把口径', p:3000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p18', b:'b2', g:'客厅', t:'家电', fh:'n', n:'电视 海信 85Q8S', nt:'壁挂等墙面收口后再做 · ¥14,000 · 原清单有、本次未提', p:14000, tg:'t-1111', tt:'双11'},
-  {id:'p19', b:'b6', g:'客厅', t:'家电', fh:'n', n:'灶具（方太）', nt:'烟机已购 X20 · 只剩灶具 · ¥4,000', p:4000, tg:'t-1111', tt:'双11'},
-  {id:'p20', b:'b2', g:'客厅', t:'家电', fh:'n', n:'扫地机器人（大疆）', nt:'等家具定型再选型号 · ¥5,000', p:5000, tg:'t-1111', tt:'双11'},
-  {id:'p21', b:'b2', g:'客厅', t:'家电', fh:'n', n:'戴森吸尘器', nt:'清洁类 · ¥3,000', p:3000, tg:'t-1111', tt:'双11'},
-  {id:'p62', b:'b2', g:'客厅', t:'家电', fh:'n', n:'洗地机', nt:'✅ 与扫地机都要 · 预算表未列（新增）', p:3000, tg:'t-1111', tt:'双11'},
-  {id:'p49', b:'b0', g:'餐厅', t:'灯具', fh:'n', n:'餐厅吊灯', nt:'✅ 款式 / 长度已确认 · ¥2,000（软装新增）· 10/20 下单', p:2000, tg:'t-1111', tt:'10/20 下单'},
-  {id:'p63', b:'b6', g:'客厅', t:'灯具', fh:'n', n:'落地灯（客厅 · 1 个）', nt:'客厅只留 1 个 · 含在灯具饰品 ¥10,000 内', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p26', b:'b6', g:'客厅', t:'灯具', fh:'n', n:'餐厅 / 落地灯具（其余）', nt:'主灯已在智能包内 · ¥10,000（含饰品）', p:10000, tg:'t-1111', tt:'双11'},
-  {id:'p30', b:'b2', g:'餐厅', t:'软装 · 布艺', fh:'m', n:'地毯 4m × 2m', nt:'客厅 · 背胶/纤维 · 按沙发 + 茶几落位定尺寸 · 预算表未列', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p31', b:'b6', g:'客厅', t:'软装 · 饰品', fh:'l', n:'挂画 / 摆件 / 饰品', nt:'等家具落位 · 含在灯具饰品 ¥10,000 内 · 原清单有、本次未提', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p36', b:'b4', g:'客厅', t:'软装 · 饰品', n:'绿植（含盆器）', nt:'入住前 · 预算外', p:null, tg:'t-end', tt:'12月–1月'},
-  {id:'p06', b:'b2', g:'主卧', t:'家具', fh:'h', n:'床头柜（主卧）', nt:'按床边余量定尺寸 · 预算表未列', p:1000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p07', b:'b2', g:'主卧', t:'家具', fh:'h', n:'床尾杂物柜', nt:'原「成品斗柜」· ¥10,000（预算内）', p:10000, tg:'t-must', tt:'10月·尽早'},
-  {id:'p64', b:'b2', g:'主卧', t:'家具', fh:'h', n:'首饰 + 内衣边柜', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'双11'},
-  {id:'p65', b:'b6', g:'主卧', t:'家具', fh:'l', n:'挂墙全身镜', nt:'预算表未列（新增）· 免钉上墙 / 防倒', p:null, tg:'t-1111', tt:'双11'},
-  {id:'p66', b:'b2', g:'主卧', t:'软装 · 布艺', fh:'m', n:'地毯（主卧）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11–12月'},
-  {id:'p33', b:'b4', g:'主卧', t:'软装 · 布艺', fh:'l', n:'床品被褥 + 四件套', nt:'主卧 + 老人房 + 儿童 · 入住前先水洗 · 四件套按主卧床尺寸配 · 预算外', p:null, tg:'t-end', tt:'12月–1月'},
-  {id:'p72', b:'b6', g:'次卧（老人房）', t:'家具', fh:'n', n:'飘窗桌', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p73', b:'b6', g:'次卧（老人房）', t:'软装 · 布艺', fh:'l', n:'飘窗垫', nt:'预算表未列（新增）· 现场量飘窗尺寸', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p74', b:'b2', g:'次卧（老人房）', t:'家具', fh:'h', n:'床头柜（老人房）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'10月·尽早'},
-  {id:'p75', b:'b2', g:'次卧（老人房）', t:'家具', fh:'h', n:'床尾杂物柜（老人房）', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p76', b:'b2', g:'次卧（老人房）', t:'灯具', fh:'n', n:'吸顶灯（老人房）', nt:'预算表未列（新增）· 老人房亮度要够', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p04', b:'b2', g:'儿童房', t:'家具', fh:'l', n:'儿童床 + 玩具收纳柜 + 书架', nt:'✅ 方案已确认 · 实木为主（背板/抽屉底要查）· ¥15,000 内（含床垫）· 本周量尺后下单', p:15000, tg:'t-must', tt:'本周'},
-  {id:'p50', b:'b2', g:'儿童房', t:'主材 / 安装', fh:'n', n:'儿童房珐琅板', nt:'⚠️ 等 10/20 现场量尺后再下单（厨房那块尺寸不能套用）· 预算表未列', p:2000, tg:'t-measure', tt:'10/20 量尺'},
-  {id:'p51', b:'b2', g:'儿童房', t:'主材 / 安装', fh:'n', n:'儿童房洞洞板 + 毛毡板', nt:'方案已定 · 本周采购 · 预算表未列', p:1000, tg:'t-must', tt:'本周'},
-  {id:'p16', b:'b2', g:'书房', t:'家具', fh:'h', n:'书桌（电动升降）', nt:'¥7,000 · 配合工学椅高度定桌面', p:7000, tg:'t-must', tt:'本周'},
-  {id:'p60', b:'b2', g:'书房', t:'家具', fh:'n', n:'工学椅 清闲 OC1 Pro', nt:'✅ 已定款（线下购买更便宜）· ¥3,700 · 待合适时机下单送货', p:3700, tg:'t-add', tt:'已定款'},
-  {id:'p48', b:'b5', g:'书房', t:'家具', fh:'h', n:'单人沙发床', nt:'慢挑 · 预算表未列', p:null, tg:'t-gray', tt:'未定'},
-  {id:'p69', b:'b2', g:'书房', t:'家具', fh:'h', n:'可移动抽屉柜', nt:'预算表未列（新增）', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p68', b:'b2', g:'书房', t:'主材 / 安装', fh:'n', n:'书房洞洞板（不锈钢）', nt:'预算表未列（新增）· 与儿童房同批买更省', p:2000, tg:'t-must', tt:'本周'},
-  {id:'p70', b:'b2', g:'书房', t:'灯具', fh:'n', n:'吸顶灯（书房）', nt:'预算表未列（新增）· 显色指数 Ra≥90', p:null, tg:'t-1111', tt:'11月'},
-  {id:'p47', b:'b5', g:'书房', t:'兴趣', fh:'n', n:'电脑（配置B）', nt:'⚠️ 10/12 预算表已删除此项 → 属超预算', p:30000, tg:'t-gray', tt:'已删·未定'},
-  {id:'p08', b:'b0', g:'厨房', t:'主材 / 安装', fh:'n', n:'厨房墙面珐琅板', nt:'✅ 谈定 ≈¥7,000 出头（原报价 11,994）· 10/20 上门安装', p:7000, tg:'t-add', tt:'10/20 安装'},
-  {id:'p22', b:'b6', g:'厨房', t:'家电', fh:'n', n:'微波炉', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p23', b:'b6', g:'厨房', t:'家电', fh:'n', n:'电饭煲', nt:'小家电 · ¥1,000（预算内）', p:1000, tg:'t-1111', tt:'双11'},
-  {id:'p45', b:'b5', g:'厨房', t:'家电', fh:'n', n:'咖啡机', nt:'兴趣 · 预算内 ¥2,000', p:2000, tg:'t-gray', tt:'未定'},
-  {id:'p34', b:'b4', g:'厨房', t:'生活用品', fh:'n', n:'厨具餐具', nt:'新家配新 · 预算外', p:3500, tg:'t-end', tt:'12月–1月'},
-  {id:'p09', b:'b0', g:'卫生间', t:'家具', fh:'n', n:'浴室台盆', nt:'主卫 · 镜柜「先不换」· 预算表未列', p:null, tg:'t-measure', tt:'11月·待确认'},
-  {id:'p10', b:'b0', g:'卫生间', t:'主材 / 安装', fh:'n', n:'卫浴五金（毛巾架 / 置物架 / 挂钩）', nt:'预算表未列（预算外）', p:null, tg:'t-measure', tt:'11月·待确认'},
-  {id:'p42', b:'b4', g:'阳台', t:'家具', fh:'m', n:'阳台躺椅 + 茶几', nt:'休闲区 · 预算表未列', p:null, tg:'t-end', tt:'11–12月'},
-  {id:'p13', b:'b0', g:'玄关 / 电梯厅', t:'主材 / 安装', fh:'n', n:'不锈钢洞洞板', nt:'电梯厅 / 厨房 · ¥10,000（预算内）· 延后', p:10000, tg:'t-measure', tt:'11月'},
-  {id:'p41', b:'b4', g:'玄关 / 电梯厅', t:'软装 · 布艺', fh:'l', n:'门垫 / 地垫', nt:'背胶 · 玄关 + 厨卫 · 预算外', p:500, tg:'t-end', tt:'11月'},
-  {id:'p27', b:'b6', g:'全屋 / 通用', t:'软装 · 布艺', fh:'l', n:'窗帘（挂前先水洗）', nt:'客厅 + 卧室 · 水洗可去大部分助剂 · 预算窗帘/墙布共 ¥25,000 · 原清单有、本次未提', p:15000, tg:'t-1111', tt:'11月'},
-  {id:'p14', b:'b3', g:'全屋 / 通用', t:'施工收尾', fh:'m', n:'全屋美缝 + 美容胶', nt:'3 个卫生间 + 客厅地面 · 一次做完 · 颜色已定 · ¥3,500', p:3500, tg:'t-1111', tt:'11月·中下旬'},
-  {id:'p32', b:'b3', g:'全屋 / 通用', t:'施工收尾', fh:'m', n:'补漆（全屋统一补）', nt:'打孔安装全部结束后 · 预算表未列', p:null, tg:'t-end', tt:'11月底'},
-  {id:'p40', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'甲醛检测仪（自测）', nt:'辅助 CMA，前后都能看 · 预算外', p:550, tg:'t-end', tt:'CMA前'},
-  {id:'p35', b:'b4', g:'全屋 / 通用', t:'生活用品', fh:'n', n:'垃圾桶 + 收纳小件', nt:'盒/篮/挂钩 · 预算外', p:1500, tg:'t-end', tt:'12月–1月'},
-  {id:'p44', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'B&O 音响', nt:'兴趣 · 预算内 ¥10,000', p:10000, tg:'t-gray', tt:'未定'},
-  {id:'p46', b:'b5', g:'兴趣 / 未定', t:'兴趣', fh:'n', n:'投影仪', nt:'兴趣 · 预算内 ¥6,000', p:6000, tg:'t-gray', tt:'未定'},
-  {id:'p77', b:'b2', g:'餐厅', t:'家具', fh:'h', n:'餐边收纳柜', nt:'补充项 · 餐桌侧收纳 · 与餐边柜（博洛尼已做）分工：这个放小家电/杯具 · 预算表未列', p:5000, tg:'t-1111', tt:'双11'},
-  {id:'p78', b:'b2', g:'玄关 / 电梯厅', t:'家电', fh:'n', n:'电子画屏', nt:'玄关 · 补光/装饰两用 · 预算表未列（新增）', p:4500, tg:'t-1111', tt:'双11'},
-  {id:'p79', b:'b6', g:'玄关 / 电梯厅', t:'家具', fh:'h', n:'玄关展示小柜', nt:'展示 + 钥匙口罩落物 · 预算表未列（新增）', p:null, tg:'t-1111', tt:'双11'}
-];
-
-/* ============ 2. 配置 / 状态 ============ */
-const CFG_KEY='cq_cfg_v1', ST_KEY='zx_state_v1';
-const DEF_CFG={mode:'worker',owner:'Ricardopan',repo:'report2604',branch:'main',path:'zhuangxiu/state.json',worker:'',key:'',token:''};
-const DEF_ST={v:1,updatedAt:null,checked:{},deleted:[],added:[],edited:{}};
-let cfg=Object.assign({},DEF_CFG), st=JSON.parse(JSON.stringify(DEF_ST));
-let remoteRev=null, editingId=null, addingBatch=null, showDeleted=false, viewMode='room';
-let saveTimer=null, dirty=false;
-const LS=('localStorage' in window);
-try{ if(LS){ const c=localStorage.getItem(CFG_KEY);
-  if(c){ const sc=JSON.parse(c);
-    if(sc.mode===undefined) sc.mode=(sc.token?'gh':'worker');   // 兼容旧配置：已填 token 的继续走直连
-    cfg=Object.assign({},DEF_CFG,sc);
-    if(cfg.path==='caigou/state.json') cfg.path='zhuangxiu/state.json'; }
-  const s=localStorage.getItem(ST_KEY); if(s) st=Object.assign({},DEF_ST,JSON.parse(s)); } }catch(e){}
-
-function persistLocal(){ if(!LS) return; try{ localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
-  localStorage.setItem(ST_KEY,JSON.stringify(st)); }catch(e){} }
-function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
-  clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('on'),1900); }
-function apiUrl(p){ return 'https://api.github.com/repos/'+cfg.owner+'/'+cfg.repo+'/contents/'+(p||cfg.path); }
-function headers(){ return cfg.token?{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'}
-  :{Accept:'application/vnd.github+json'}; }
-function connected(){ return cfg.mode==='worker' ? !!cfg.worker : !!cfg.token; }
-function apiBase(){ return (cfg.worker||'').replace(/\/+$/,''); }
-async function apiGet(){                       // → {rev, data}
-  if(cfg.mode==='worker'){
-    const r=await fetch(apiBase()+'/state',{headers:{'X-Key':cfg.key||''},cache:'no-store'});
-    if(r.status===403) throw new Error('403 口令不对');
-    if(!r.ok) throw new Error('http'+r.status);
-    return await r.json();
-  }
-  const r=await fetch(apiUrl(),{headers:headers(),cache:'no-store'});
-  if(r.status===404) return {rev:null,data:null};
-  if(r.status===401||r.status===403) throw new Error('403 Token 无效或无权限');
-  if(!r.ok) throw new Error('http'+r.status);
-  const j=await r.json();
-  return {rev:j.sha,data:JSON.parse(fromB64(j.content))};
-}
-async function apiPut(data,rev){               // → {rev}
-  if(cfg.mode==='worker'){
-    const r=await fetch(apiBase()+'/state',{method:'PUT',
-      headers:{'Content-Type':'application/json','X-Key':cfg.key||''},
-      body:JSON.stringify({rev:(rev===undefined?null:rev),data:data})});
-    if(r.status===403) throw new Error('403 口令不对');
-    if(r.status===409) throw new Error('conflict');
-    if(!r.ok) throw new Error('http'+r.status);
-    return await r.json();
-  }
-  const body={message:'采购清单状态 '+new Date().toLocaleString('zh-CN'),
-    content:toB64(JSON.stringify(data,null,1)),branch:cfg.branch};
-  if(rev) body.sha=rev;
-  const r=await fetch(apiUrl(),{method:'PUT',headers:headers(),body:JSON.stringify(body)});
-  if(r.status===401||r.status===403) throw new Error('403 Token 无写权限');
-  if(r.status===409||r.status===422) throw new Error('conflict');
-  if(!r.ok) throw new Error('http'+r.status);
-  const j=await r.json();
-  return {rev:(j&&j.content&&j.content.sha)||null};
-}
-function normState(o){
-  o=o||{};
-  const c={}; Object.keys(o.checked||{}).sort().forEach(k=>{ if(o.checked[k]) c[k]=true; });
-  const d=[...(o.deleted||[])].sort();
-  const am={}; (o.added||[]).forEach(x=>am[x.id]=x);
-  const e={}; Object.keys(o.edited||{}).sort().forEach(k=>e[k]=o.edited[k]);
-  return JSON.stringify({c:c,d:d,a:Object.keys(am).sort().map(k=>am[k]),e:e});
-}
-function stateEq(a,b){ return normState(a)===normState(b); }
-function hasLocal(){ return !!((st.deleted||[]).length||(st.added||[]).length||Object.keys(st.checked||{}).length); }
-function toB64(str){ const b=new TextEncoder().encode(str); let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
-function fromB64(b64){ const bin=atob((b64||'').replace(/\s/g,'')); const a=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new TextDecoder().decode(a); }
-
-/* ============ 3. 合并（本地 ↔ 云端） ============ */
-function mergeState(local,remote){
-  if(!remote||!remote.v) return local;
-  if(!local||!local.updatedAt) return remote;
-  const newer = (String(remote.updatedAt) > String(local.updatedAt)) ? remote : local;
-  const older = newer===remote ? local : remote;
-  const out=JSON.parse(JSON.stringify(newer));
-  out.checked=Object.assign({},older.checked||{},newer.checked||{});
-  const dl=new Set([...(older.deleted||[]),...(newer.deleted||[])]);
-  out.deleted=Array.from(dl);
-  out.edited=Object.assign({},older.edited||{},newer.edited||{});
-  const map={}; (older.added||[]).forEach(a=>map[a.id]=a); (newer.added||[]).forEach(a=>map[a.id]=a);
-  Object.keys(map).forEach(k=>{ if(dl.has(k)) delete map[k]; });
-  out.added=Object.values(map);
-  return out;
-}
-
-/* ============ 4. 云端读写 ============ */
-function setSync(mode,msg){
-  const p=document.getElementById('syncPill'); p.className='pill';
-  const t=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-  if(mode==='off'){ p.textContent='☁️ 未连接（点"云同步设置"）'; p.classList.add('warn'); }
-  else if(mode==='saving'){ p.textContent='☁️ 保存中…'; }
-  else if(mode==='saved'){ p.textContent='☁️ 已同步 '+t; p.classList.add('ok'); }
-  else if(mode==='local'){ p.textContent='💾 仅本机（未连云端）'; p.classList.add('warn'); }
-  else if(mode==='err'){ p.textContent='⚠️ '+(msg||'同步失败，已存本机'); p.classList.add('err'); }
-  else { p.textContent='☁️ 就绪'; }
-}
-async function pull(){
-  if(!connected()){ setSync('local'); return; }
-  setSync('saving');
-  try{
-    const res=await apiGet();
-    remoteRev=(res.rev===undefined?null:res.rev);
-    if(!res.data){ // 云端还没有状态：把本机已有改动先传上去
-      st.updatedAt=st.updatedAt||new Date().toISOString(); persistLocal();
-      if(hasLocal()) schedulePush(200); else setSync('saved');
-      return; }
-    const merged=mergeState(st,res.data);
-    const needPush=!stateEq(merged,res.data);   // 只有"本机有、云端没有"的东西才回写
-    merged.updatedAt=new Date().toISOString();
-    const changedForUI=JSON.stringify(merged)!==JSON.stringify(st);
-    st=merged; persistLocal(); if(changedForUI) renderAll(); setSync('saved');
-    if(needPush) schedulePush(300);
-  }catch(e){
-    if(String(e.message).indexOf('403')===0) setSync('err',String(e.message).slice(4)||'口令/权限不对');
-    else setSync('err','读不到云端，已用本机数据');
-  }
-}
-async function pushNow(){
-  if(!connected()) return;
-  setSync('saving');
-  try{
-    const res=await apiPut(st,remoteRev);
-    if(res && res.rev!==undefined) remoteRev=res.rev;
-    dirty=false; setSync('saved');
-  }catch(e){
-    if(String(e.message)==='conflict'){        // 家人先写了：拉回→合并→再写一次
-      try{
-        const cur=await apiGet();
-        remoteRev=(cur.rev===undefined?null:cur.rev);
-        if(cur.data){ st=mergeState(st,cur.data); st.updatedAt=new Date().toISOString(); persistLocal(); renderAll(); }
-        const res2=await apiPut(st,remoteRev);
-        if(res2 && res2.rev!==undefined) remoteRev=res2.rev;
-        dirty=false; setSync('saved'); return;
-      }catch(e2){ setSync('err','冲突合并失败，已存本机'); return; }
-    }
-    if(String(e.message).indexOf('403')===0){ setSync('err',String(e.message).slice(4)||'口令/权限不对'); return; }
-    setSync('err','保存失败，已存本机');
-  }
-}
-function schedulePush(ms){
-  dirty=true; persistLocal();
-  if(!connected()){ setSync('local'); return; }
-  clearTimeout(saveTimer);
-  setSync('saving');
-  saveTimer=setTimeout(pushNow, ms||1200);
-}
-
-/* ============ 5. 渲染 ============ */
-function effList(){
-  const out=[];
-  ITEMS.forEach(it=>{ const e=st.edited[it.id]||{};
-    out.push({id:it.id,b:(e.b||it.b),n:(e.n!==undefined?e.n:it.n),nt:(e.nt!==undefined?e.nt:it.nt),
-      p:(e.p!==undefined?e.p:it.p),tg:(e.tg||it.tg),tt:(e.tt||it.tt),fh:(e.fh!==undefined?e.fh:it.fh),g:(e.g!==undefined?e.g:it.g),t:(e.t!==undefined?e.t:it.t),_edited:!!st.edited[it.id]}); });
-  (st.added||[]).forEach(a=>out.push(Object.assign({},a,{_added:true})));
-  return out;
-}
-function money(v){ return (v===null||v===undefined||v==='')?'待估':'¥'+Number(v).toLocaleString('zh-CN'); }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function setView(v){
-  viewMode='room'; renderAll();
-}
-function renderByRoom(list,app){
-  const live=list.filter(i=>!st.deleted.includes(i.id));
-  const byRoom={}; live.forEach(i=>{ const k=i.g||'未分类'; (byRoom[k]=byRoom[k]||[]).push(i); });
-  const keys=GRP.filter(k=>byRoom[k]).concat(Object.keys(byRoom).filter(k=>GRP.indexOf(k)<0));
-  const ICON={'客厅':'🛋','餐厅':'🍽','主卧':'🛏','次卧（老人房）':'🛏','儿童房':'🧸','书房':'📚','厨房':'🍳','卫生间':'🚿','阳台':'🌿','玄关 / 电梯厅':'🚪','全屋 / 通用':'🏠','兴趣 / 未定':'🎧'};
-  keys.forEach(k=>{
-    const arr=byRoom[k].slice().sort((a,b)=>BATCHES.findIndex(x=>x.id===a.b)-BATCHES.findIndex(x=>x.id===b.b));
-    const sum=arr.reduce((n,i)=>n+(Number(i.p)||0),0);
-    const card=document.createElement('div'); card.className='card';
-    card.innerHTML='<div class="bh"><span class="idx">'+(ICON[k]||'🏠')+'</span>'+esc(k)
-      +'<span class="cnt">'+arr.length+' 项'+(sum?' ｜ ¥'+sum.toLocaleString():'')+'</span></div>'
-      +'<div class="bmeta">按房间汇总（含所有批次）· 时间标签即下单窗口</div><div data-list></div>';
-    app.appendChild(card);
-    const dl=card.querySelector('[data-list]');
-    const tg={}; arr.forEach(i=>{ const k=i.t||'待分类'; (tg[k]=tg[k]||[]).push(i); });
-    const tkeys=TGRP.filter(k=>tg[k]).concat(Object.keys(tg).filter(k=>TGRP.indexOf(k)<0));
-    tkeys.forEach(k=>{
-      const h=document.createElement('div'); h.className='grp';
-      h.innerHTML=esc(k)+'<i>'+tg[k].length+'</i>'; dl.appendChild(h);
-      tg[k].forEach(it=>{ dl.appendChild(editingId===it.id?editForm(it):itemRow(it)); });
-    });
-    if(showDeleted){ list.filter(i=>st.deleted.includes(i.id)&&(i.g||'未分类')===k).forEach(it=>dl.appendChild(itemRow(it,true))); }
-  });
-}
-function renderAll(){
-  const app=document.getElementById('app');
-  const list=effList();
-  app.innerHTML='';
-  if(viewMode==='room'){ renderByRoom(list,app); renderMeta(); return; }
-  BATCHES.forEach(b=>{
-    const mine=list.filter(i=>i.b===b.id);
-    const live=mine.filter(i=>!st.deleted.includes(i.id));
-    const dead=mine.filter(i=>st.deleted.includes(i.id));
-    const card=document.createElement('div'); card.className='card';
-    card.innerHTML='<div class="bh"><span class="idx">'+b.idx+'</span>'+esc(b.title)
-      +'<span class="cnt" data-cnt="'+b.id+'"></span></div>'
-      +'<div class="bmeta">📅 <span class="t">'+esc(b.time)+'</span> ｜ '+b.note+'</div><div data-list></div>'
-      +'<button class="addbtn" data-add="'+b.id+'">＋ 添加项目</button>';
-    app.appendChild(card);
-    const dl=card.querySelector('[data-list]');
-    const gs={}; live.forEach(i=>{ const k=i.g||'其他'; (gs[k]=gs[k]||[]).push(i); });
-    const keys=GRP.filter(k=>gs[k]).concat(Object.keys(gs).filter(k=>GRP.indexOf(k)<0));
-    keys.forEach(k=>{
-      const h=document.createElement('div'); h.className='grp';
-      h.innerHTML=esc(k)+'<i>'+gs[k].length+'</i>'; dl.appendChild(h);
-      gs[k].forEach(it=>{ dl.appendChild(editingId===it.id?editForm(it):itemRow(it)); });
-    });
-    if(addingBatch===b.id) dl.appendChild(addForm(b.id));
-    if(showDeleted){
-      dead.forEach(it=>{ const r=itemRow(it,true); dl.appendChild(r); });
-    }
-  });
-  renderMeta();
-}
-function itemRow(it,dead){
-  const el=document.createElement('div');
-  el.className='item'+(st.checked[it.id]&&!dead?' done':'')+(dead?' delrow':'');
-  el.dataset.id=it.id;
-  const marks=(it._added?'<span class="mk">新增</span>':'')+(it._edited?'<span class="mk gray">已改</span>':'');
-  el.innerHTML='<span class="box"></span>'
-    +'<span class="main"><span class="nm">'+esc(it.n)+marks+(it.fh==='h'?'<span class="fh h">甲醛·高</span>':'')+'</span><span class="nt">'+esc(it.nt)+'</span></span>'
-    +'<span class="rt"><span class="pr'+(it.p?'':' est')+'">'+money(it.p)+'</span><br>'
-    +'<span class="tg '+esc(it.tg)+'">'+esc(it.tt)+'</span></span>'
-    +'<span class="acts">'
-      +(dead?'<button class="ic" title="恢复">↺</button><button class="ic del" title="彻底删除">✕</button>'
-            :'<button class="ic" title="编辑">✎</button><button class="ic del" title="删除">✕</button>')
-    +'</span>';
-  const cbox=el.querySelector('.box'), acts=el.querySelectorAll('.ic');
-  el.addEventListener('click',ev=>{
-    if(ev.target.closest('.acts')) return;
-    if(dead) return;
-    toggle(it.id);
-  });
-  if(dead){
-    acts[0].onclick=()=>{ st.deleted=st.deleted.filter(x=>x!==it.id);
-      if(it._added){} persist(); toast('已恢复'); renderAll(); };
-    acts[1].onclick=()=>{ if(!confirm('彻底删除"'+(it.n)+'"？不可恢复。')) return;
-      st.deleted=st.deleted.filter(x=>x!==it.id);
-      st.added=(st.added||[]).filter(a=>a.id!==it.id);
-      delete st.checked[it.id]; delete st.edited[it.id];
-      persist(); toast('已彻底删除'); renderAll(); };
-  }else{
-    acts[0].onclick=()=>{ editingId=it.id; renderAll(); };
-    acts[1].onclick=()=>{ if(!confirm('删除"'+(it.n)+'"？（可从"显示已删除"恢复）')) return;
-      if(!st.deleted.includes(it.id)) st.deleted.push(it.id);
-      persist(); toast('已删除'); renderAll(); };
-  }
-  return el;
-}
-function editForm(it){
-  const el=document.createElement('div'); el.className='form';
-  el.innerHTML='<div class="fr"><input class="wide" id="eN" value="'+esc(it.n)+'" placeholder="名称"></div>'
-    +'<div class="fr"><input class="wide" id="eT" value="'+esc(it.nt)+'" placeholder="备注（空间/说明）"></div>'
-    +'<div class="fr"><input id="eP" value="'+(it.p==null?'':it.p)+'" placeholder="金额（留空=待估）" inputmode="numeric">'
-    +'<select id="eB">'+BATCHES.map(b=>'<option value="'+b.id+'"'+(b.id===it.b?' selected':'')+'>'+esc(b.title)+'</option>').join('')+'</select></div>'
-    +'<div class="fr"><select id="eG">'+GRP.map(g=>'<option'+(g===(it.g||'其他')?' selected':'')+'>'+g+'</option>').join('')+'</select></div>'
-    +'<div class="fb"><button class="pri" id="eS">保存</button><button id="eC">取消</button>'
-    +(it._edited?'<button id="eR">还原默认</button>':'')+'</div>';
-  el.querySelector('#eS').onclick=()=>{
-    const n=el.querySelector('#eN').value.trim()||'（未命名）';
-    const nt=el.querySelector('#eT').value.trim();
-    const pv=el.querySelector('#eP').value.trim();
-    const p=pv===''?null:Number(pv);
-    const b=el.querySelector('#eB').value;
-    const g=el.querySelector('#eG').value;
-    if(it._added){ const a=(st.added||[]).find(x=>x.id===it.id); if(a){ a.n=n; a.nt=nt; a.p=p; a.b=b; a.g=g; } }
-    else { st.edited[it.id]=Object.assign({},st.edited[it.id],{n:n,nt:nt,p:p,b:b,g:g}); }
-    editingId=null; persist(); toast('已保存'); renderAll();
-  };
-  el.querySelector('#eC').onclick=()=>{ editingId=null; renderAll(); };
-  const r=el.querySelector('#eR'); if(r) r.onclick=()=>{ delete st.edited[it.id]; editingId=null; persist(); renderAll(); };
-  return el;
-}
-function addForm(bid){
-  const el=document.createElement('div'); el.className='form';
-  el.innerHTML='<div class="fr"><input class="wide" id="aN" placeholder="名称（必填）"></div>'
-    +'<div class="fr"><input class="wide" id="aT" placeholder="备注（可选）"></div>'
-    +'<div class="fr"><input id="aP" placeholder="金额（留空=待估）" inputmode="numeric">'
-    +'<select id="aTg"><option value="t-measure">先量尺</option><option value="t-must">必须</option>'
-    +'<option value="t-1111">双11</option><option value="t-end">收尾</option><option value="t-gray">未定</option></select></div>'
-    +'<div class="fr"><select id="aG">'+GRP.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
-    +'<div class="fb"><button class="pri" id="aS">添加</button><button id="aC">取消</button></div>';
-  el.querySelector('#aS').onclick=()=>{
-    const n=el.querySelector('#aN').value.trim(); if(!n){ toast('请填名称'); return; }
-    const pv=el.querySelector('#aP').value.trim();
-    st.added.push({id:'x'+Date.now().toString(36),b:bid,n:n,nt:el.querySelector('#aT').value.trim(),
-      p:pv===''?null:Number(pv),tg:el.querySelector('#aTg').value,g:el.querySelector('#aG').value,tt:'自定义'});
-    addingBatch=null; persist(); toast('已添加'); renderAll();
-  };
-  el.querySelector('#aC').onclick=()=>{ addingBatch=null; renderAll(); };
-  return el;
-}
-function renderMeta(){
-  const list=effList().filter(i=>!st.deleted.includes(i.id));
-  let done=0,amt=0,known=0;
-  list.forEach(it=>{ if(it.p) known+=Number(it.p); if(st.checked[it.id]){ done++; if(it.p) amt+=Number(it.p); } });
-  const total=list.length, pct=total?Math.round(done/total*100):0;
-  document.getElementById('pct').textContent=pct+'%';
-  document.getElementById('bar').style.width=pct+'%';
-  document.getElementById('pline').textContent='已买 '+done+' / '+total+' 项 ｜ 已花 '+money(amt)+' ｜ 已知合计 '+money(known);
-  BATCHES.forEach(b=>{
-    const mine=list.filter(i=>i.b===b.id), d=mine.filter(i=>st.checked[i.id]).length;
-    const el=document.querySelector('[data-cnt="'+b.id+'"]');
-    if(el){ el.textContent=d+' / '+mine.length; el.classList.toggle('full',d===mine.length&&mine.length>0); }
-  });
-}
-function persist(){ st.updatedAt=new Date().toISOString(); persistLocal(); schedulePush(); }
-function toggle(id){ st.checked[id]=!st.checked[id]; if(!st.checked[id]) delete st.checked[id]; persist(); renderAll(); }
-
-/* ============ 6. 交互绑定 ============ */
-document.addEventListener('click',ev=>{
-  const a=ev.target.closest('[data-add]'); if(a){ addingBatch=a.dataset.add; editingId=null; renderAll();
-    const f=document.querySelector('.form input'); if(f) f.focus(); }
-});
-document.getElementById('btnPrint').onclick=()=>window.print();
-document.getElementById('btnSync').onclick=()=>{ if(!connected()){ openCfg(); toast('先连接云端'); return; } pull().then(()=>toast('已同步')); };
-document.getElementById('btnReset').onclick=()=>{
-  if(!confirm('清空所有打勾？（不影响删除/新增）')) return;
-  st.checked={}; persist(); renderAll(); toast('已清空打勾');
-};
-document.getElementById('btnCopy').onclick=async()=>{
-  let t='采购清单进度（'+new Date().toLocaleDateString('zh-CN')+'）\n';
-  const list=effList();
-  BATCHES.forEach(b=>{
-    const mine=list.filter(i=>i.b===b.id&&!st.deleted.includes(i.id)); if(!mine.length) return;
-    t+='\n【'+b.title+'】\n';
-    mine.forEach(i=>{ t+=(st.checked[i.id]?'[x] ':'[ ] ')+i.n+(i.p?('  ¥'+Number(i.p).toLocaleString()):'')+'\n'; });
-  });
-  try{ await navigator.clipboard.writeText(t); toast('已复制到剪贴板'); }
-  catch(e){ toast('复制失败，请手动截图'); }
-};
-document.getElementById('delToggle').onclick=()=>{
-  showDeleted=!showDeleted;
-  document.getElementById('delToggle').textContent=showDeleted?'隐藏已删除':'显示已删除';
-  renderAll();
-};
-/* 云同步设置 */
-const mask=document.getElementById('cfgMask');
-function syncModeUI(){
-  const w=document.getElementById('fMode').value==='worker';
-  document.getElementById('wBox').style.display=w?'':'none';
-  document.getElementById('ghBox').style.display=w?'none':'';
-}
-document.getElementById('fMode').onchange=syncModeUI;
-function shareLink(){
-  const base=location.origin+location.pathname;
-  const w=(document.getElementById('fWorker').value||cfg.worker||'').replace(/\/+$/,'');
-  const k=document.getElementById('fKey').value||cfg.key||'';
-  if(!w) return base;
-  return base+'#w='+encodeURIComponent(w)+(k?('&key='+encodeURIComponent(k)):'');
-}
-function openCfg(){
-  document.getElementById('fMode').value=cfg.mode==='worker'?'worker':'gh';
-  document.getElementById('fWorker').value=cfg.worker||'';
-  document.getElementById('fKey').value=cfg.key||'';
-  document.getElementById('fOwner').value=cfg.owner; document.getElementById('fRepo').value=cfg.repo;
-  document.getElementById('fBranch').value=cfg.branch; document.getElementById('fPath').value=cfg.path;
-  document.getElementById('fToken').value=cfg.token||'';
-  syncModeUI();
-  const t=document.getElementById('shareTpl'); if(t){ t.textContent=shareLink(); }
-  mask.classList.add('on');
-}
-document.getElementById('cfgBtn').onclick=openCfg;
-document.getElementById('cfgClose').onclick=()=>mask.classList.remove('on');
-document.getElementById('cfgClear').onclick=()=>{ cfg.token=''; cfg.key=''; remoteRev=null; persistLocal(); setSync('off'); mask.classList.remove('on'); toast('已断开云端（仍存本机）'); };
-document.getElementById('cfgSave').onclick=async()=>{
-  cfg.mode=document.getElementById('fMode').value;
-  cfg.worker=document.getElementById('fWorker').value.trim().replace(/\/+$/,'');
-  cfg.key=document.getElementById('fKey').value.trim();
-  cfg.owner=document.getElementById('fOwner').value.trim()||DEF_CFG.owner;
-  cfg.repo=document.getElementById('fRepo').value.trim()||DEF_CFG.repo;
-  cfg.branch=document.getElementById('fBranch').value.trim()||'main';
-  cfg.path=document.getElementById('fPath').value.trim()||DEF_CFG.path;
-  cfg.token=document.getElementById('fToken').value.trim();
-  remoteRev=null; persistLocal(); mask.classList.remove('on');
-  if(!connected()){ setSync('off'); return; }
-  await pull(); toast('已连接');
-};
-/* 启动 */
-document.getElementById('delToggle').textContent='显示已删除';
-/* 分享链接：#w=Worker地址&key=口令 → 自动记住，家人零配置 */
-(function importHash(){
-  const h=location.hash.replace(/^#/,''); if(!h) return;
-  const p=new URLSearchParams(h); let hit=false;
-  const w=p.get('w')||p.get('worker');
-  if(w){ cfg.mode='worker'; cfg.worker=w.replace(/\/+$/,''); hit=true; }
-  if(p.get('key')){ cfg.key=p.get('key'); hit=true; }
-  if(p.get('token')){ cfg.mode='gh'; cfg.token=p.get('token'); hit=true; }
-  if(hit){ persistLocal(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
-})();
-renderAll();
-if(connected()) pull(); else setSync(LS?'off':'local');
-if(!LS) document.getElementById('storeHint').textContent='⚠️ 本浏览器不支持本地保存，且未连云端——改动会丢，请用 Chrome/Safari 打开。';
-window.addEventListener('beforeunload',e=>{ if(dirty&&connected()){ e.preventDefault(); e.returnValue=''; } });
-function showTab(t){
-  ['todo','buy','budget'].forEach(function(k){
-    var v=document.getElementById('v-'+k), b=document.getElementById('tb'+k.charAt(0).toUpperCase()+k.slice(1));
-    if(v) v.classList.toggle('on',k===t);
-    if(b) b.classList.toggle('on',k===t);
-  });
-  window.scrollTo({top:0,behavior:'smooth'});
+function switchTab(name) {
+    document.querySelectorAll('#v-todo,#v-buy,#v-budget').forEach(e=>e.style.display='none');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('v-'+name).style.display='block';
+    document.querySelectorAll('.tab').forEach(t=>{if(t.textContent.includes({'todo':'待办','buy':'采购','budget':'预算'}[name]))t.classList.add('active')});
 }
 </script>
 </body>
